@@ -1,0 +1,83 @@
+# DỰ ÁN CHUYỂN ĐỔI SỐ DOANH NGHIỆP: HỆ THỐNG TRÍ TUỆ NHÂN TẠO (AI) TỐI ƯU HÓA SALE & MARKETING
+
+> **Học phần:** Chuyển đổi số (Digital Transformation) - Khoa CNTT, Đại học CNTT & Truyền thông (ICTU)  
+> **Đề tài số 1:** Nghiên cứu giải pháp triển khai Trí tuệ Nhân tạo (AI) thúc đẩy chuyển đổi số doanh nghiệp  
+> **Chủ nhiệm đề tài (Leader):** Lê Hồng Sơn – MSV: DTC235200647 – Lớp: CNTT K22B  
+> **Giảng viên hướng dẫn:** TS. Nguyễn Hải Minh – ThS. Mai Văn Hoàn  
+
+---
+
+## 📌 TỔNG QUAN DỰ ÁN (EXECUTIVE SUMMARY)
+
+Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh nghiệp vừa và nhỏ (SME)** tại Việt Nam: **Ngăn chặn tình trạng rò rỉ dòng tiền từ chi phí tiếp thị (Marketing Ad Waste) và giải phóng năng suất lao động của đội ngũ bán hàng (Sale)** bằng cách triển khai Trợ lý AI phân tích dữ liệu nội bộ và tự động hóa quy trình tiếp cận khách hàng.
+
+### 🎯 3 Kết quả đột phá định lượng:
+1. **Rút ngắn thời gian phản hồi (First Response Time):** Từ trung bình **65 phút xuống dưới 2 phút (24/7)**.
+2. **Triệt tiêu thất thoát khách (Lead Drop Rate):** Từ **25% về 0%**.
+3. **Hiệu quả đầu tư (Financial ROI):** Chi phí công nghệ **5.000.000 VNĐ/tháng**, tạo thêm **16 hợp đồng**, mang về **75.000.000 VNĐ tiền lãi ròng/tháng** $\rightarrow$ **ROI đạt 1.500%**, hoàn vốn ngay trong tháng đầu tiên.
+
+---
+
+## 🏗️ KIẾN TRÚC GIẢI PHÁP 4 TẦNG (SYSTEM ARCHITECTURE)
+
+```
+[ TẦNG 1: THU THẬP ĐA KÊNH ] (Omnichannel Ingestion)
+  ├── Website Form / Landing Page (Webhooks)
+  ├── Facebook Fanpage / Ads Lead Form (Graph API)
+  └── Zalo OA / Zalo Cá nhân (Zalo API)
+             │
+             ▼
+[ TẦNG 2: QUẢN TRỊ DỮ LIỆU TẬP TRUNG ] (Data Pipeline & Governance)
+  ├── ETL Pipeline: Khử trùng số điện thoại, làm sạch dữ liệu rác
+  ├── PostgreSQL / NoSQL Database (Single Source of Truth)
+  └── Bảo mật Zero Trust & Ẩn danh hóa dữ liệu (Data Masking)
+             │
+             ▼
+[ TẦNG 3: LÕI PHÂN TÍCH TRÍ TUỆ NHÂN TẠO ] (AI Core Engine)
+  ├── Supervised Learning: Thuật toán Chấm điểm Lead (Hot / Warm / Cold)
+  ├── LLM & Generative AI: Động cơ sinh kịch bản tư vấn theo ngữ cảnh
+  └── RAG (Retrieval-Augmented Generation): Khóa tri thức nội bộ chống ảo giác
+             │
+             ▼
+[ TẦNG 4: TÁC NGHIỆP & RA QUYẾT ĐỊNH ] (Application & Analytics)
+  ├── AI Copilot cho Sale: Gợi ý câu trả lời sẵn trong 10 giây
+  ├── Marketing Automation: Chuỗi tin nhắn tự động nuôi dưỡng khách Warm/Cold
+  └── Executive Real-time Dashboard: Giám sát doanh thu và dòng tiền (Power BI)
+```
+
+---
+
+## 🚀 TẦM NHÌN CHIẾN LƯỢC 3 NĂM (2026 - 2028)
+
+* **Giai đoạn 1 (2026) - Số hóa & Tối ưu hóa (Efficiency & Recovery):** Khắc phục điểm nghẽn phản hồi chậm, chống rơi rụng khách, chuẩn hóa kho dữ liệu, tạo Quick Wins với ROI 1.500%.
+* **Giai đoạn 2 (2027) - Trí tuệ Dự đoán (Predictive Intelligence):** Ứng dụng Machine Learning dự báo dòng tiền 30 ngày (sai số < 5%), phân tích nguy cơ khách rời bỏ (Churn Prediction) và tối ưu giá trị trọn đời (CLV).
+* **Giai đoạn 3 (2028) - Doanh nghiệp Tự chủ (Autonomous Enterprise):** Nâng cấp Voice AI Agent (gọi điện thoại tự nhiên như người thật) và đóng gói giải pháp thành phần mềm SaaS thương mại hóa cho các SME khác.
+
+---
+
+## 👥 CƠ CẤU VAI TRÒ NHÓM 7 THÀNH VIÊN
+
+| STT | Họ và Tên | Mã Sinh Viên | Vị trí phân công | Vai trò chuyên môn trong dự án |
+| :---: | :--- | :---: | :---: | :--- |
+| 1 | **Lê Hồng Sơn** | DTC235200647 | **Leader** | Quản lý dự án (Project Manager) & Kiến trúc giải pháp, Phân tích tài chính ROI |
+| 2 | **Lưu Thị Khánh Ly** | DTC235200483 | **Thư ký** | Kỹ sư Quản trị Dữ liệu (Data Engineer), quản lý bộ dữ liệu & biên tập báo cáo |
+| 3 | **Đoàn Thị Lệ Duyên** | DTC235200144 | **Ủy viên** | Chuyên viên BA (Khảo sát hiện trạng, phân tích 4 điểm nghẽn, vẽ quy trình mới) |
+| 4 | **Vũ Gia Bảo Anh** | DTC235200043 | **Ủy viên** | Kỹ sư AI & Prompting (mô hình Lead Scoring, kịch bản tư vấn, kỹ thuật RAG) |
+| 5 | **Nguyễn Thanh Tùng** | DTC235200811 | **Ủy viên** | Kỹ sư Cloud & Tích hợp API (kiến trúc Microservices 4 tầng, tối ưu chi phí PaaS) |
+| 6 | **Sầm Duy Khánh** | DTC235200401 | **Ủy viên** | Chuyên viên Bảo mật thông tin (mô hình Zero Trust, Data Masking, kiểm soát rủi ro) |
+| 7 | **Ngô Thị Sinh** | DTC235200645 | **Phụ trợ** | Thiết kế Trải nghiệm (UI/UX), hoàn thiện Slide thuyết trình Business Pitching |
+
+---
+
+## 📂 CẤU TRÚC THƯ MỤC DỰ ÁN
+
+```
+├── README.md                                          # Tổng quan điều hành dự án
+├── docs/
+│   ├── 01_De_Cuong_Du_An_Chuyen_Doi_So.md             # Toàn văn báo cáo 8 phần chuẩn ICTU
+│   ├── 02_Tam_Nhin_Va_Lo_Trinh_3_Nam_2026_2028.md     # Chiến lược chuyển đổi số dài hạn
+│   ├── 03_Bo_Kich_Ban_Sale_Va_Marketing_Tu_Dong.md    # Kịch bản tư vấn & nuôi dưỡng Lead của AI
+│   └── 04_Cam_Nang_Van_Dap_Va_Can_Cu_Khoa_Hoc.md      # Hướng dẫn bảo vệ & tra cứu nguồn số liệu
+├── BaoCao_GiaiPhap_ChuyenDoiSo_AI_LeHongSon_Nhom7Nguoi_Updated.docx  # File Word chính thức nộp thầy
+└── DuLieu_KhaoSat_ThuNghiem_LeHongSon.xlsx             # File Excel dữ liệu đối chứng thực tế
+```

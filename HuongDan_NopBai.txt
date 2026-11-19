@@ -1,0 +1,25 @@
+HƯỚNG DẪN NỘP BÀI VÀO CỘT "LINK KẾT QUẢ" (BUỔI 7)
+Môn: Chuyển đổi số - Lớp CNTT K22C
+Sinh viên: Lê Hồng Sơn (DTC235200647)
+Đề tài 1: Nghiên cứu giải pháp triển khai Trí tuệ Nhân tạo (AI) thúc đẩy chuyển đổi số doanh nghiệp
+
+----------------------------------------------------------------------
+DANH SÁCH FILE TRONG THƯ MỤC NÀY:
+1. BaoCao_GiaiPhap_ChuyenDoiSo_AI_LeHongSon.docx
+   -> Báo cáo hoàn chỉnh 8 phần chuẩn theo mẫu Đề cương Dự án Chuyển đổi số của Khoa CNTT - ICTU (Bài 9.11).
+   -> Đã tích hợp đầy đủ kiến thức từ Bài 1 đến Bài 7: Tư duy kinh doanh, ROI, Cloud, Supervised Learning, Lead Scoring, Zero Trust, Kênh phản hồi...
+
+2. DuLieu_KhaoSat_ThuNghiem_LeHongSon.xlsx
+   -> Bằng chứng thực nghiệm (Proof of Concept - POC):
+      + Sheet 1 (KhaoSat_HienTrang): Bảng khảo sát 20 khách hàng thật, đo lường độ trễ phản hồi và điểm nghẽn.
+      + Sheet 2 (ThuNghiem_PhanTich_AI): Kết quả AI chấm điểm Hot/Warm/Cold và sinh 9 kịch bản nhắn tin cá nhân hóa mẫu.
+      + Sheet 3 (DoiChung_Va_ROI): Bảng so sánh trước/sau và bài toán kinh tế hoàn vốn ROI đạt 1,500%.
+
+----------------------------------------------------------------------
+CÁC BƯỚC TẠO LINK NỘP BÀI (MẤT 30 GIÂY):
+Bước 1: Mở Google Drive cá nhân (drive.google.com).
+Bước 2: Kéo thả nguyên cả thư mục "DTC235200647_LeHongSon_DeTai1_ChuyenDoiSoAI" này lên Google Drive.
+Bước 3: Nhấp chuột phải vào thư mục trên Google Drive -> Chọn "Chia sẻ" (Share).
+Bước 4: Tại mục "Quyền truy cập chung", đổi thành: "Bất kỳ ai có đường liên kết" (Anyone with the link) - Quyền: "Người xem" (Viewer).
+Bước 5: Bấm "Sao chép đường liên kết" (Copy link).
+Bước 6: Mở Google Sheet DSSV của lớp -> Dán link vừa copy vào đúng ô của bạn ở cột "Link kết quả".

@@ -1,0 +1,8 @@
+# Temp files
+~$*.docx
+~$*.xlsx
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
