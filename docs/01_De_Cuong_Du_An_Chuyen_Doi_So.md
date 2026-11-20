@@ -34,7 +34,9 @@
 ---
 
 ## 4. GIẢI PHÁP CÔNG NGHỆ VÀ QUY TRÌNH NGHIỆP VỤ MỚI
-* **Tầng 1 - Thu thập đa kênh:** Webhooks & RESTful API từ Website, Fanpage, Zalo OA.
+* **Tầng 1 - Thu thập đa kênh (Omnichannel & Zalo Automation Protocol):**
+  * Tích hợp Webhooks & RESTful API chính thức từ Website, Fanpage Facebook, Zalo OA.
+  * **Đột phá kỹ thuật Zalo cá nhân (Private WebSocket Protocol):** Tích hợp trực tiếp tài khoản Zalo cá nhân của nhân viên Sale qua giao thức mô phỏng người dùng (Reverse Engineering), áp dụng cơ chế tạo trễ giả lập gõ phím (Human Delay 2-4s) cho phép tự động phản hồi an toàn hàng nghìn tin nhắn/ngày mà không bị khóa tài khoản.
 * **Tầng 2 - Quản trị dữ liệu:** Quy trình ETL làm sạch, khử trùng số điện thoại, lưu trữ tập trung NoSQL/PostgreSQL.
 * **Tầng 3 - Lõi phân tích AI:**
   * Supervised Learning thực hiện Chấm điểm tiềm năng (Lead Scoring).

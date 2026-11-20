@@ -79,5 +79,11 @@ Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh ngh
 │   ├── 03_Bo_Kich_Ban_Sale_Va_Marketing_Tu_Dong.md    # Kịch bản tư vấn & nuôi dưỡng Lead của AI
 │   └── 04_Cam_Nang_Van_Dap_Va_Can_Cu_Khoa_Hoc.md      # Hướng dẫn bảo vệ & tra cứu nguồn số liệu
 ├── BaoCao_GiaiPhap_ChuyenDoiSo_AI_LeHongSon_Nhom7Nguoi_Updated.docx  # File Word chính thức nộp thầy
-└── DuLieu_KhaoSat_ThuNghiem_LeHongSon.xlsx             # File Excel dữ liệu đối chứng thực tế
+├── DuLieu_KhaoSat_ThuNghiem_LeHongSon.xlsx             # File Excel dữ liệu đối chứng thực tế
+└── src/
+    └── zalo_personal_bot/                             # Mã nguồn module tự động hóa Zalo cá nhân
+        ├── zalo_ai_service.js                         # Lõi xử lý AI & giả lập độ trễ người thật
+        ├── config.example.json                        # Cấu hình API key & kho tri thức
+        ├── package.json                               # Định nghĩa module
+        └── README.md                                  # Hướng dẫn kỹ thuật chi tiết
 ```

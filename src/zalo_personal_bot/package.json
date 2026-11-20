@@ -1,0 +1,15 @@
+{
+  "name": "zalo-personal-ai-bot",
+  "version": "1.0.0",
+  "description": "Module tự động hóa phản hồi Zalo cá nhân tích hợp AI cho Doanh nghiệp SME",
+  "main": "zalo_ai_service.js",
+  "scripts": {
+    "start": "node zalo_ai_service.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "dotenv": "^16.4.5",
+    "zca-js": "^1.3.8"
+  },
+  "author": "Le Hong Son (DTC235200647) - ICTU"
+}

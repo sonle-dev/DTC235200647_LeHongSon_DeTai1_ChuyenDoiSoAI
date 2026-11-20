@@ -1,0 +1,13 @@
+{
+  "GEMINI_API_KEY": "YOUR_GEMINI_API_KEY_HERE",
+  "ZALO_COOKIES": {
+    "zpw_sek": "YOUR_ZALO_WEB_SEK_COOKIE",
+    "zalo_session": "YOUR_ZALO_SESSION_COOKIE"
+  },
+  "BOT_CONFIG": {
+    "bot_name": "Trợ lý AI Doanh nghiệp",
+    "typing_delay_min_ms": 2000,
+    "typing_delay_max_ms": 4000,
+    "company_knowledge_base": "Công ty cung cấp dịch vụ đào tạo chuyển đổi số và giải pháp tự động hóa cho doanh nghiệp SME. Giá gói cơ bản: 5.000.000 VNĐ. Cam kết hoàn tiền 100% nếu không hiệu quả sau 30 ngày. Hỗ trợ kỹ thuật 24/7."
+  }
+}
