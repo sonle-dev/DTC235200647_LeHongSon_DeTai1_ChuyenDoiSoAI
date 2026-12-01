@@ -79,8 +79,9 @@ Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh ngh
 │   ├── 02_Tam_Nhin_Va_Lo_Trinh_3_Nam_2026_2028.md     # Chiến lược chuyển đổi số dài hạn
 │   ├── 03_Bo_Kich_Ban_Sale_Va_Marketing_Tu_Dong.md    # Kịch bản tư vấn & nuôi dưỡng Lead của AI
 │   └── 04_Cam_Nang_Van_Dap_Va_Can_Cu_Khoa_Hoc.md      # Hướng dẫn bảo vệ & tra cứu nguồn số liệu
-├── BaoCao_GiaiPhap_ChuyenDoiSo_AI_LeHongSon_Nhom7Nguoi_Updated.docx  # File Word chính thức nộp thầy
-├── Du_Lieu_Khao_Sat_MockData.xlsx                     # File Excel dữ liệu đối chứng thực tế
+├── BaoCao_ChinhThuc_Nhom_LeHongSon_DTC235200647.docx     # File Word chính thức đầy đủ nhất nộp thầy
+├── Slide_ThuyetTrinh_DeTai1_SaleMarketingAI.pptx         # Bộ 11 Slide thuyết trình Business Pitching (10 phút)
+├── Du_Lieu_Khao_Sat_MockData.xlsx                        # File Excel dữ liệu đối chứng thực tế
 └── src/
     └── zalo_personal_bot/                             # Mã nguồn module tự động hóa Zalo cá nhân
         ├── zalo_ai_service.js                         # Lõi xử lý AI & giả lập độ trễ người thật
