@@ -65,7 +65,7 @@ Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh ngh
 | 4 | **Vũ Gia Bảo Anh** | DTC235200043 | **Ủy viên** | Kỹ sư AI & Prompting (mô hình Lead Scoring, kịch bản tư vấn, kỹ thuật RAG) |
 | 5 | **Nguyễn Thanh Tùng** | DTC235200811 | **Ủy viên** | Kỹ sư Cloud & Tích hợp API (kiến trúc Microservices 4 tầng, tối ưu chi phí PaaS) |
 | 6 | **Sầm Duy Khánh** | DTC235200401 | **Ủy viên** | Chuyên viên Bảo mật thông tin (mô hình Zero Trust, Data Masking, kiểm soát rủi ro) |
-| 7 | **Ngô Thị Sinh** | DTC235200645 | **Phụ trợ** | Thiết kế Trải nghiệm (UI/UX), hoàn thiện Slide thuyết trình Business Pitching |
+| 7 | **Ngô Thị Sinh** | DTC235200645 | **Uỷ viên** | Thiết kế Trải nghiệm (UI/UX), hoàn thiện Slide thuyết trình Business Pitching |
 
 ---
 
@@ -74,12 +74,13 @@ Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh ngh
 ```
 ├── README.md                                          # Tổng quan điều hành dự án
 ├── docs/
+│   ├── 00_Ho_So_Chinh_Thuc_Nhom.md                    # Hồ sơ gốc: Đề tài, SWOT & 7 thành viên trên Sheet
 │   ├── 01_De_Cuong_Du_An_Chuyen_Doi_So.md             # Toàn văn báo cáo 8 phần chuẩn ICTU
 │   ├── 02_Tam_Nhin_Va_Lo_Trinh_3_Nam_2026_2028.md     # Chiến lược chuyển đổi số dài hạn
 │   ├── 03_Bo_Kich_Ban_Sale_Va_Marketing_Tu_Dong.md    # Kịch bản tư vấn & nuôi dưỡng Lead của AI
 │   └── 04_Cam_Nang_Van_Dap_Va_Can_Cu_Khoa_Hoc.md      # Hướng dẫn bảo vệ & tra cứu nguồn số liệu
 ├── BaoCao_GiaiPhap_ChuyenDoiSo_AI_LeHongSon_Nhom7Nguoi_Updated.docx  # File Word chính thức nộp thầy
-├── DuLieu_KhaoSat_ThuNghiem_LeHongSon.xlsx             # File Excel dữ liệu đối chứng thực tế
+├── Du_Lieu_Khao_Sat_MockData.xlsx                     # File Excel dữ liệu đối chứng thực tế
 └── src/
     └── zalo_personal_bot/                             # Mã nguồn module tự động hóa Zalo cá nhân
         ├── zalo_ai_service.js                         # Lõi xử lý AI & giả lập độ trễ người thật

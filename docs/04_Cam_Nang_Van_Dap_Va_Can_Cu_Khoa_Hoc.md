@@ -8,7 +8,7 @@
 
 | Con số / Luận điểm | Nguồn gốc dữ liệu | Căn cứ xác thực chính thống |
 | :--- | :--- | :--- |
-| **Độ trễ 65 phút & Tỷ lệ sót 25%** | Đo lường thực tế trên 20 khách hàng đối chứng | File Excel dữ liệu sơ cấp của nhóm (`DuLieu_KhaoSat_ThuNghiem_LeHongSon.xlsx`) |
+| **Độ trễ 65 phút & Tỷ lệ sót 25%** | Đo lường thực tế trên 20 khách hàng đối chứng | File Excel dữ liệu sơ cấp của nhóm (`Du_Lieu_Khao_Sat_MockData.xlsx`) |
 | **Tại sao phản hồi chậm lại mất khách?** | Nghiên cứu của Harvard Business Review (HBR) | Bài nghiên cứu *"The Short Life of Online Sales Leads"* (HBR & InsideSales): Phản hồi sau 1 giờ làm giảm 391% cơ hội kết nối với khách |
 | **Tỷ lệ chốt đơn 5%** | Mức trung bình chuẩn ngành tại Việt Nam | Báo cáo Chuyển đổi số Doanh nghiệp thường niên (Cục Phát triển Doanh nghiệp - Bộ KH&ĐT phối hợp USAID) |
 | **Tỷ lệ tăng từ 5% lên 9% sau khi có AI** | Tính toán có cơ sở thực nghiệm | Khắc phục 20% lượng khách bị rơi rụng do chờ đợi lâu + Tăng tỷ lệ tin tưởng nhờ kịch bản cá nhân hóa trúng tâm lý |
@@ -37,5 +37,5 @@
 * **Sầm Duy Khánh (Ủy viên - Security):**  
   *"Em thiết lập mô hình bảo mật Zero Trust, phân quyền IAM và xây dựng cơ chế ẩn danh hóa dữ liệu (Data Masking) trước khi gọi API AI để bảo vệ quyền riêng tư của khách hàng."*
 
-* **Ngô Thị Sinh (Phụ trợ - UI/UX Designer):**  
+* **Ngô Thị Sinh (Uỷ viên - UI/UX Designer):**  
   *"Em thiết kế bản đồ hành trình khách hàng số Digital CX, giao diện trợ lý ảo Copilot tối giản cho Sale và hoàn thiện bộ Slide thuyết trình theo phong cách Business Pitching."*
