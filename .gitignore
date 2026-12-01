@@ -1,4 +1,4 @@
-# Temp files
+# Temp & OS files
 ~$*.docx
 ~$*.xlsx
 *.tmp
@@ -7,3 +7,13 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Local production databases, secrets & credentials (DO NOT COMMIT)
+*.db
+*.sqlite
+*.sqlite3
+.env
+src/mvp_app/data/
+src/zalo_personal_bot/node_modules/
+src/zalo_personal_bot/config.json
+src/zalo_personal_bot/zalo_session.json

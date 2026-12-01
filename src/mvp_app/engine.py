@@ -1,11 +1,10 @@
 """
-Lõi xử lý nghiệp vụ AI Sale & Marketing cho Doanh nghiệp SME.
-Bao gồm:
-- ETL đọc & chuẩn hóa dữ liệu từ Excel khảo sát
-- Bảo mật Zero Trust: Ẩn danh hóa thông tin cá nhân (Data Masking)
-- Chấm điểm Lead (Lead Scoring) kèm giải thích minh bạch (chống Black Box)
-- Sinh kịch bản Sale 1-1 & Chuỗi Marketing Automation dựa trên kho tri thức RAG
-- Phân tích vòng lặp khép kín Marketing -> Sale -> Tối ưu ngân sách Ads
+Lõi xử lý AI & Nghiệp vụ Sale/Marketing thực chiến (Production Engine).
+- Bảo mật Zero Trust: Ẩn danh hóa SĐT, email trước khi gửi qua API AI (Data Masking)
+- Chấm điểm Lead (0-100) kèm giải thích minh bạch (chống Black Box)
+- RAG động từ bảng knowledge_base trong SQLite + Lịch sử hội thoại đa lượt
+- Hỗ trợ Google Gemini API & OpenAI-Compatible API (hoặc Offline Sandbox Fallback)
+- Phân tích vòng lặp khép kín Marketing -> Sale dựa trên đơn chốt thật
 """
 
 from __future__ import annotations
@@ -14,16 +13,10 @@ import json
 import os
 import re
 import urllib.request
-from pathlib import Path
 from typing import Any
 
-import openpyxl
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-EXCEL_PATH = ROOT_DIR / "Du_Lieu_Khao_Sat_MockData.xlsx"
-
-RAG_KNOWLEDGE_BASE = {
-    "company_name": "Giải pháp Chuyển đổi số SME",
+DEFAULT_KB_SUMMARY = {
     "package_price_vnd": 5_000_000,
     "price_display": "5.000.000 VNĐ/tháng",
     "payment_policy": "Hỗ trợ chia nhỏ thanh toán làm 2 kỳ linh hoạt, không phụ phí.",
@@ -34,7 +27,7 @@ RAG_KNOWLEDGE_BASE = {
 
 
 def mask_pii(text: str, phone: str = "") -> dict[str, str]:
-    """Ẩn danh hóa SĐT và dữ liệu nhạy cảm trước khi gửi qua AI API (Data Masking)."""
+    """Ẩn danh hóa SĐT và email trước khi gửi qua API AI bên thứ ba (Data Masking)."""
     masked_text = re.sub(r"(0|\+84)\d{8,10}", "[SĐT_ĐÃ_CHE]", text or "")
     masked_text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[EMAIL_ĐÃ_CHE]", masked_text)
     clean_phone = re.sub(r"\D", "", phone or "")
@@ -47,17 +40,16 @@ def mask_pii(text: str, phone: str = "") -> dict[str, str]:
     return {"masked_text": masked_text, "masked_phone": masked_phone}
 
 
-def score_lead(need: str, channel: str, delay_minutes: int | float = 0) -> dict[str, Any]:
-    """
-    Chấm điểm tiềm năng (0-100) kèm danh sách lý do giải thích (Explainability chống Black Box).
-    """
+def score_lead(need: str, channel: str, delay_minutes: float = 0) -> dict[str, Any]:
+    """Chấm điểm tiềm năng (0-100) kèm lý do giải thích từng tiêu chí (Explainability)."""
     text = (need or "").lower()
     score = 35
-    reasons: list[str] = ["Điểm nền khách hàng chủ động để lại thông tin (+35)"]
+    reasons: list[str] = ["Điểm nền khách hàng chủ động tương tác (+35)"]
 
-    high_intent_keywords = [
+    high_intent = [
         ("báo giá", 25, "Hỏi trực tiếp báo giá sản phẩm/dịch vụ (+25)"),
-        ("doanh nghiệp", 20, "Nhu cầu cấp doanh nghiệp B2B quy mô lớn (+20)"),
+        ("bao nhiêu", 20, "Hỏi giá cụ thể (+20)"),
+        ("doanh nghiệp", 20, "Nhu cầu cấp doanh nghiệp B2B (+20)"),
         ("b2b", 20, "Khách hàng doanh nghiệp B2B (+20)"),
         ("gọi lại", 20, "Yêu cầu gọi lại tư vấn trực tiếp (+20)"),
         ("team", 15, "Quan tâm gói Team / nhiều nhân sự (+15)"),
@@ -66,32 +58,31 @@ def score_lead(need: str, channel: str, delay_minutes: int | float = 0) -> dict[
         ("demo", 15, "Muốn trải nghiệm/dùng thử demo (+15)"),
         ("crm", 10, "Tìm đúng giải pháp CRM/Chuyển đổi số (+10)"),
         ("chuyển đổi số", 10, "Đúng từ khóa trọng tâm giải pháp (+10)"),
+        ("mua", 15, "Có ý định mua hàng rõ rệt (+15)"),
     ]
-    warm_keywords = [
+    warm_intent = [
         ("chi phí", 12, "Đang cân nhắc bài toán chi phí (+12)"),
-        ("học phí", 12, "Quan tâm mức phí triển khai/đào tạo (+12)"),
+        ("học phí", 12, "Quan tâm mức phí (+12)"),
         ("trả góp", 12, "Tìm hiểu chính sách thanh toán linh hoạt (+12)"),
         ("lộ trình", 10, "Cần tư vấn lộ trình phù hợp (+10)"),
         ("ưu đãi", 10, "Quan tâm chương trình ưu đãi (+10)"),
         ("tư vấn", 10, "Chủ động yêu cầu tư vấn (+10)"),
     ]
-    cold_keywords = [
+    cold_intent = [
         ("tài liệu", -10, "Mới ở bước xin tài liệu tham khảo (-10)"),
         ("miễn phí", -10, "Đang tìm nội dung miễn phí (-10)"),
         ("hội thảo", -5, "Quan tâm sự kiện cộng đồng (-5)"),
     ]
 
-    for kw, pts, reason in high_intent_keywords:
+    for kw, pts, reason in high_intent:
         if kw in text:
             score += pts
             reasons.append(reason)
-
-    for kw, pts, reason in warm_keywords:
+    for kw, pts, reason in warm_intent:
         if kw in text:
             score += pts
             reasons.append(reason)
-
-    for kw, pts, reason in cold_keywords:
+    for kw, pts, reason in cold_intent:
         if kw in text:
             score += pts
             reasons.append(reason)
@@ -102,7 +93,7 @@ def score_lead(need: str, channel: str, delay_minutes: int | float = 0) -> dict[
         reasons.append("Kênh Zalo tương tác trực tiếp độ tin cậy cao (+12)")
     elif "website" in ch:
         score += 8
-        reasons.append("Chủ động điền form trên Website (+8)")
+        reasons.append("Chủ động điền form/chat trên Website (+8)")
     elif "facebook" in ch or "tiktok" in ch:
         score += 5
         reasons.append("Tiếp cận từ chiến dịch quảng cáo Social (+5)")
@@ -128,34 +119,85 @@ def score_lead(need: str, channel: str, delay_minutes: int | float = 0) -> dict[
         "tier_label": tier_label,
         "action_channel": action_channel,
         "explainability": reasons,
-        "delay_risk": "Cao (Nguy cơ mất khách)" if float(delay_minutes or 0) >= 60 else "Trung bình",
+        "delay_risk": "Cao (Nguy cơ mất khách)" if float(delay_minutes or 0) >= 60 else "Thấp",
     }
 
 
-def _call_gemini_if_configured(prompt: str) -> str | None:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            return (
-                data.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-                .strip()
-            ) or None
-    except Exception:
-        return None
+def retrieve_relevant_kb(query: str, kb_items: list[dict[str, Any]] | None) -> str:
+    """Truy xuất tri thức nội bộ (RAG) từ SQLite knowledge_base khớp với câu hỏi khách hàng."""
+    if not kb_items:
+        return json.dumps(DEFAULT_KB_SUMMARY, ensure_ascii=False)
+
+    q_words = set(re.findall(r"\w+", (query or "").lower()))
+    scored = []
+    for item in kb_items:
+        text_blob = f"{item.get('title', '')} {item.get('category', '')} {item.get('content', '')}".lower()
+        item_words = set(re.findall(r"\w+", text_blob))
+        overlap = len(q_words & item_words)
+        scored.append((overlap, item))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    top_items = [x[1] for x in scored[:5]]
+    lines = []
+    for it in top_items:
+        price_str = f" | Giá: {it['price_vnd']:,} VNĐ" if it.get("price_vnd") else ""
+        lines.append(f"- [{it.get('category', 'SP')}] {it.get('title')}{price_str}: {it.get('content')}")
+    return "\n".join(lines)
+
+
+def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str | None, str]:
+    """Gọi LLM thật (Gemini hoặc OpenAI-compatible). Trả về (text, provider_label)."""
+    cfg = settings or {}
+    provider = (cfg.get("ai_provider") or "gemini").lower()
+    model = (cfg.get("ai_model") or "gemini-2.0-flash").strip()
+
+    gemini_key = (cfg.get("gemini_api_key") or os.getenv("GEMINI_API_KEY") or "").strip()
+    openai_key = (cfg.get("openai_api_key") or os.getenv("OPENAI_API_KEY") or "").strip()
+    openai_base = (cfg.get("openai_base_url") or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+
+    if provider == "gemini" and gemini_key:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                txt = (
+                    data.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                    .strip()
+                )
+                if txt:
+                    return txt, f"Google Gemini API ({model} • LIVE RAG)"
+        except Exception:
+            pass
+
+    if openai_key:
+        use_model = model if provider != "gemini" else "gpt-4o-mini"
+        url = f"{openai_base}/chat/completions"
+        payload = json.dumps({
+            "model": use_model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.4,
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {openai_key}"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                txt = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                if txt:
+                    return txt, f"OpenAI-Compatible API ({use_model} • LIVE RAG)"
+        except Exception:
+            pass
+
+    return None, "AI Rule & RAG Engine (Chế độ Offline Dự phòng)"
 
 
 def generate_sale_and_marketing_scripts(
@@ -163,45 +205,61 @@ def generate_sale_and_marketing_scripts(
     masked_need: str,
     channel: str,
     scoring: dict[str, Any],
+    kb_items: list[dict[str, Any]] | None = None,
+    history: list[dict[str, Any]] | None = None,
+    settings: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """
-    Sinh kịch bản Sale 1-1 và chuỗi Marketing Automation dựa trên tri thức RAG nội bộ.
-    Ưu tiên gọi Gemini API nếu có GEMINI_API_KEY; mặc định dùng bộ sinh chuẩn RAG để đảm bảo hoạt động offline.
-    """
+    """Sinh kịch bản phản hồi đa lượt dựa trên RAG nội bộ và lịch sử hội thoại."""
     tier = scoring["tier"]
-    rag_context = json.dumps(RAG_KNOWLEDGE_BASE, ensure_ascii=False)
+    rag_text = retrieve_relevant_kb(masked_need, kb_items)
+    history_lines = ""
+    if history:
+        recent = history[-6:]
+        history_lines = "\nLịch sử hội thoại gần đây:\n" + "\n".join(
+            f"- {m['sender']}: {mask_pii(m['content'])['masked_text']}" for m in recent
+        )
 
     prompt = (
-        f"Bạn là Trợ lý AI Sale & Marketing. Chỉ dùng thông tin từ kho tri thức sau (RAG): {rag_context}.\n"
-        f"Khách hàng: {customer_name}, kênh: {channel}, phân loại: {scoring['tier_label']}, "
-        f"nhu cầu (đã ẩn danh): '{masked_need}'.\n"
-        "Viết ngắn gọn 1 tin nhắn Zalo 2-3 câu đúng trọng tâm để chốt hẹn hoặc giải đáp thắc mắc."
+        "Bạn là Chuyên viên Tư vấn Bán hàng (AI Sales Copilot) của doanh nghiệp.\n"
+        "QUY TẮC BẮT BUỘC (RAG): Chỉ sử dụng đúng thông tin sản phẩm, giá cả và chính sách trong kho tri thức dưới đây. "
+        "Tuyệt đối không tự bịa thêm giá hoặc khuyến mãi ngoài danh sách.\n"
+        f"KHO TRI THỨC NỘI BỘ:\n{rag_text}\n"
+        f"{history_lines}\n\n"
+        f"Thông tin khách hàng hiện tại: Tên={customer_name}, Kênh={channel}, Phân loại={scoring['tier_label']}.\n"
+        f"Tin nhắn mới nhất (đã ẩn danh PII): \"{masked_need}\"\n"
+        "Hãy viết 1 tin nhắn phản hồi tự nhiên bằng tiếng Việt (2-4 câu, xưng em/bên em, gọi anh/chị), "
+        "trả lời đúng trọng tâm và gợi mở bước tiếp theo (đặt lịch demo / gửi tài liệu dùng thử)."
     )
-    llm_reply = _call_gemini_if_configured(prompt)
+
+    llm_reply, ai_source = _call_llm(prompt, settings=settings)
 
     if llm_reply:
         sale_script = llm_reply
-        ai_source = "Google Gemini API (Live RAG)"
     else:
-        ai_source = "AI Rule & RAG Engine (Offline Sandbox)"
         need_lower = masked_need.lower()
+        price_hint = "5.000.000 VNĐ/tháng"
+        if kb_items:
+            priced = [x for x in kb_items if x.get("price_vnd", 0) > 0]
+            if priced:
+                price_hint = f"{priced[0]['title']} ({priced[0]['price_vnd']:,} VNĐ)"
+
         if tier == "HOT":
-            if "team" in need_lower or "nhân sự" in need_lower or "doanh nghiệp" in need_lower or "công ty" in need_lower:
+            if any(k in need_lower for k in ("team", "nhân sự", "doanh nghiệp", "công ty")):
                 sale_script = (
-                    f"Dạ em chào {customer_name}! Em đã tiếp nhận nhu cầu triển khai giải pháp cho đội ngũ bên mình. "
-                    f"Hiện gói chuẩn là {RAG_KNOWLEDGE_BASE['price_display']} và đang có chính sách {RAG_KNOWLEDGE_BASE['team_discount']} "
-                    f"Em xin phép gọi 3 phút gửi Case Study thực tế và mở tài khoản demo ngay cho mình nhé ạ!"
+                    f"Dạ em chào {customer_name}! Em đã tiếp nhận nhu cầu triển khai cho đội ngũ bên mình qua {channel}. "
+                    f"Hiện bên em có {price_hint} kèm ưu đãi chiết khấu 15% cho gói Team từ 3 người và dùng thử 14 ngày. "
+                    f"Em xin phép gọi nhanh 3 phút để tư vấn lộ trình phù hợp nhất cho mình nhé ạ!"
                 )
             else:
                 sale_script = (
-                    f"Dạ em chào {customer_name}! Bên em gửi mình thông tin gói giải pháp {RAG_KNOWLEDGE_BASE['price_display']} "
-                    f"({RAG_KNOWLEDGE_BASE['guarantee']}). Em xin phép gửi link dùng thử 14 ngày kèm hướng dẫn qua đây để mình trải nghiệm ngay nhé ạ!"
+                    f"Dạ em chào {customer_name}! Em gửi mình thông tin {price_hint} "
+                    f"(cam kết hoàn tiền 100% nếu không hiệu quả sau 30 ngày). "
+                    f"Em gửi kèm link dùng thử 14 ngày miễn phí để mình trải nghiệm thực tế ngay nhé ạ!"
                 )
         elif tier == "WARM":
             sale_script = (
-                f"Dạ em chào {customer_name}, em hiểu mình đang cân nhắc kỹ về chi phí và lộ trình phù hợp. "
-                f"Bên em có gói {RAG_KNOWLEDGE_BASE['price_display']} kèm chính sách: {RAG_KNOWLEDGE_BASE['payment_policy']} "
-                f"Ngoài ra mình được {RAG_KNOWLEDGE_BASE['trial_offer']} trước khi quyết định ạ."
+                f"Dạ em chào {customer_name}, em hiểu mình đang cân nhắc kỹ về ngân sách và tính phù hợp. "
+                f"Bên em có chính sách chia nhỏ thanh toán làm 2 kỳ linh hoạt (0% lãi suất) và tặng 14 ngày dùng thử miễn phí kèm hỗ trợ 1-1 ạ."
             )
         else:
             sale_script = (
@@ -209,24 +267,23 @@ def generate_sale_and_marketing_scripts(
                 f"Bạn có thể xem trước mục Case Study tối ưu chi phí Sale & Marketing bên trong nhé!"
             )
 
-    # Chuỗi Marketing Automation cho nhóm chưa chốt ngay (Warm/Cold)
     if tier == "HOT":
         marketing_sequence = [
-            "Ngay lập tức (0 phút): Đẩy thông báo khẩn cho Sale gọi điện chốt lịch Demo.",
+            "Đẩy thông báo khẩn cho Sale gọi điện chốt lịch Demo trong 3 phút.",
             "Nếu chưa nghe máy (+4 giờ): Zalo OA tự động gửi Case Study 2 trang cùng ngành.",
-            "Ngày 2: Gửi mã dùng thử 14 ngày giới hạn trong tuần.",
+            "Gửi mã dùng thử 14 ngày có kỹ thuật hỗ trợ nạp data mẫu.",
         ]
     elif tier == "WARM":
         marketing_sequence = [
-            "Ngày 2 (48h): Zalo OA tự động gửi bằng chứng thực tế (Social Proof) doanh nghiệp SME tương tự.",
-            "Ngày 5: Gửi ưu đãi dùng thử 14 ngày kèm hỗ trợ cài đặt dữ liệu mẫu 1-1.",
-            "Ngày 10: Mời tham gia Webinar trực tuyến chia sẻ kinh nghiệm thực chiến.",
+            "Zalo OA tự động gửi bằng chứng thực tế (Social Proof) doanh nghiệp SME tương tự.",
+            "Gửi ưu đãi dùng thử 14 ngày kèm chính sách thanh toán 2 kỳ.",
+            "Mời tham gia Webinar trực tuyến chia sẻ kinh nghiệm thực chiến.",
         ]
     else:
         marketing_sequence = [
-            "0 phút: Bot gửi tự động Ebook + hướng dẫn đọc nhanh chương trọng tâm.",
-            "Ngày 3: Gửi mẫu Google Sheet quản lý khách hàng miễn phí (Value-First).",
-            "Ngày 7: Mời tham gia Workshop miễn phí để chuyển dịch từ Cold sang Warm.",
+            "Bot tự động gửi Ebook + hướng dẫn đọc nhanh chương trọng tâm.",
+            "Gửi mẫu Google Sheet quản lý khách hàng miễn phí (Value-First).",
+            "Mời tham gia Workshop miễn phí để chuyển dịch từ Cold sang Warm.",
         ]
 
     return {
@@ -236,50 +293,11 @@ def generate_sale_and_marketing_scripts(
     }
 
 
-def load_survey_leads() -> list[dict[str, Any]]:
-    """Đọc 20 khách hàng khảo sát từ Du_Lieu_Khao_Sat_MockData.xlsx và chạy qua lõi AI."""
-    if not EXCEL_PATH.exists():
-        return []
-
-    wb = openpyxl.load_workbook(EXCEL_PATH, data_only=True)
-    ws = wb["KhaoSat_HienTrang"]
-    leads: list[dict[str, Any]] = []
-
-    for row in ws.iter_rows(min_row=5, values_only=True):
-        if not row or row[0] is None or not isinstance(row[0], (int, float)):
-            continue
-        stt, ma_kh, kenh, nhu_cau, gio_gui, gio_rep, do_tre, trang_thai, diem_nghen = row[:9]
-        delay_val = float(do_tre or 0)
-        masked = mask_pii(str(nhu_cau or ""))
-        scoring = score_lead(masked["masked_text"], str(kenh or ""), delay_val)
-        scripts = generate_sale_and_marketing_scripts(str(ma_kh), masked["masked_text"], str(kenh or ""), scoring)
-
-        leads.append({
-            "stt": int(stt),
-            "ma_kh": str(ma_kh),
-            "kenh": str(kenh),
-            "nhu_cau": str(nhu_cau),
-            "gio_gui": str(gio_gui),
-            "gio_rep": str(gio_rep),
-            "do_tre_phut": int(delay_val),
-            "trang_thai_cu": str(trang_thai),
-            "diem_nghen": str(diem_nghen),
-            "ai_score": scoring["score"],
-            "ai_tier": scoring["tier"],
-            "ai_tier_label": scoring["tier_label"],
-            "explainability": scoring["explainability"],
-            "action_channel": scoring["action_channel"],
-            "sale_script": scripts["sale_script"],
-            "marketing_sequence": scripts["marketing_sequence"],
-        })
-    return leads
-
-
 def compute_marketing_closed_loop(leads: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Phân tích hiệu quả từng kênh quảng cáo để báo ngược về cho Marketing (Closed-loop)."""
+    """Phân tích hiệu quả từng kênh quảng cáo (tính cả tỷ lệ Hot Lead lẫn doanh thu chốt thật)."""
     channels: dict[str, dict[str, Any]] = {}
     for lead in leads:
-        ch = lead["kenh"]
+        ch = lead["channel"]
         if ch not in channels:
             channels[ch] = {
                 "channel": ch,
@@ -287,30 +305,36 @@ def compute_marketing_closed_loop(leads: list[dict[str, Any]]) -> list[dict[str,
                 "hot_count": 0,
                 "warm_count": 0,
                 "cold_count": 0,
-                "total_delay": 0,
+                "converted_count": 0,
+                "real_revenue_vnd": 0,
+                "total_delay": 0.0,
                 "dropped_or_lost": 0,
             }
-        bucket = channels[ch]
-        bucket["total_leads"] += 1
-        bucket["total_delay"] += lead["do_tre_phut"]
+        b = channels[ch]
+        b["total_leads"] += 1
+        b["total_delay"] += float(lead.get("do_tre_phut") or 0)
         if lead["ai_tier"] == "HOT":
-            bucket["hot_count"] += 1
+            b["hot_count"] += 1
         elif lead["ai_tier"] == "WARM":
-            bucket["warm_count"] += 1
+            b["warm_count"] += 1
         else:
-            bucket["cold_count"] += 1
+            b["cold_count"] += 1
 
-        old_status = (lead["trang_thai_cu"] + " " + lead["diem_nghen"]).lower()
+        if lead.get("status") == "CONVERTED":
+            b["converted_count"] += 1
+            b["real_revenue_vnd"] += int(lead.get("deal_value") or 0)
+
+        old_status = (str(lead.get("trang_thai_cu", "")) + " " + str(lead.get("diem_nghen", ""))).lower()
         if any(k in old_status for k in ("mất", "sót", "thất thoát", "không phản hồi", "không dùng thử")):
-            bucket["dropped_or_lost"] += 1
+            b["dropped_or_lost"] += 1
 
     result = []
     for ch, b in channels.items():
         n = b["total_leads"]
         hot_rate = round((b["hot_count"] / n) * 100, 1) if n else 0.0
         avg_delay = round(b["total_delay"] / n, 1) if n else 0.0
-        if hot_rate >= 50:
-            recommendation = "Tăng ngân sách Ads (+25%) – Kênh ra khách nóng chất lượng cao"
+        if b["converted_count"] >= 1 and hot_rate >= 30:
+            recommendation = "Tăng ngân sách Ads (+25%) – Kênh ra đơn thật & khách nóng cao"
         elif b["dropped_or_lost"] >= 2:
             recommendation = "Ưu tiên gắn Webhook/Bot ngay – Kênh có Lead tốt nhưng đang bị bỏ sót"
         else:
@@ -322,7 +346,7 @@ def compute_marketing_closed_loop(leads: list[dict[str, Any]]) -> list[dict[str,
             "marketing_recommendation": recommendation,
         })
 
-    return sorted(result, key=lambda x: x["hot_rate_pct"], reverse=True)
+    return sorted(result, key=lambda x: (x["real_revenue_vnd"], x["hot_rate_pct"]), reverse=True)
 
 
 def compute_roi(

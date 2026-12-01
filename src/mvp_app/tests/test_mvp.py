@@ -1,7 +1,8 @@
-"""Kiểm thử tự động cho hệ thống MVP AI Sale & Marketing."""
+"""Kiểm thử toàn diện hệ thống thực chiến AI Sale & Marketing (SQLite + Webhooks + RAG + Excel Export)."""
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,8 +12,9 @@ APP_DIR = Path(__file__).resolve().parents[1]
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
+import db as db_mod  # noqa: E402
 from app import app  # noqa: E402
-from engine import compute_roi, load_survey_leads, mask_pii, score_lead  # noqa: E402
+from engine import compute_roi, mask_pii, score_lead  # noqa: E402
 
 
 def test_mask_pii_hides_phone_and_email():
@@ -32,12 +34,6 @@ def test_score_lead_explainability():
     assert cold["tier"] == "COLD"
 
 
-def test_load_survey_leads_from_excel():
-    leads = load_survey_leads()
-    assert len(leads) == 20
-    assert leads[0]["ma_kh"] == "KH-001"
-
-
 def test_compute_roi_baseline():
     roi = compute_roi()
     assert roi["leads_count"] == 400
@@ -47,26 +43,74 @@ def test_compute_roi_baseline():
     assert "SCALE" in roi["lifecycle_gate"]
 
 
-def test_api_endpoints_end_to_end():
-    client = TestClient(app)
-    r_home = client.get("/")
-    assert r_home.status_code == 200
-    assert "HỆ THỐNG AI COPILOT" in r_home.text
+def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
+    db_mod.DB_PATH = tmp_path / "test_sme_ai.db"
+    db_mod.init_db(seed_mock=True)
+    with TestClient(app) as client:
+        # 1. Trang chủ & Widget nhúng
+        assert client.get("/").status_code == 200
+        w = client.get("/widget.js")
+        assert w.status_code == 200
+        assert "/webhooks/website" in w.text
 
-    r_ov = client.get("/api/overview")
-    assert r_ov.status_code == 200
-    data = r_ov.json()
-    assert data["total_leads"] >= 20
-    assert len(data["closed_loop_channels"]) >= 3
+        # 2. Thêm tri thức RAG mới
+        r_kb = client.post("/api/kb", json={
+            "title": "Gói AI Enterprise",
+            "category": "Bảng giá",
+            "content": "Giá 9.000.000 VNĐ/tháng cho 20 nhân viên Sale.",
+            "price_vnd": 9_000_000,
+        })
+        assert r_kb.status_code == 200
+        kb_id = r_kb.json()["item"]["id"]
 
-    r_an = client.post("/api/analyze", json={
-        "customer_name": "Anh Bình",
-        "phone": "0988111222",
-        "channel": "Zalo OA",
-        "message": "Báo giá gói doanh nghiệp B2B giúp anh số 0988111222",
-    })
-    assert r_an.status_code == 200
-    an_data = r_an.json()
-    assert an_data["zero_trust_masking"]["masked_phone"] == "0988***222"
-    assert "0988111222" not in an_data["zero_trust_masking"]["masked_message_sent_to_ai"]
-    assert an_data["scoring"]["tier"] == "HOT"
+        # 3. Webhook Website Form + Masking + Multi-turn qua Zalo Personal Bridge
+        r_web = client.post("/webhooks/website", json={
+            "customer_name": "Anh Bình",
+            "phone": "0988111222",
+            "message": "Báo giá gói doanh nghiệp B2B giúp anh số 0988111222",
+        })
+        assert r_web.status_code == 200
+        web_data = r_web.json()
+        lead_id = web_data["lead_id"]
+        assert web_data["zero_trust_masking"]["masked_phone"] == "0988***222"
+        assert "0988111222" not in web_data["zero_trust_masking"]["masked_message_sent_to_ai"]
+        assert web_data["scoring"]["tier"] == "HOT"
+
+        # 4. Chốt đơn thật -> kiểm tra phản ánh lên Closed-Loop & doanh thu thật
+        r_conv = client.post(f"/api/leads/{lead_id}/status", json={"status": "CONVERTED", "deal_value": 9_000_000})
+        assert r_conv.status_code == 200
+        assert r_conv.json()["lead"]["status"] == "CONVERTED"
+
+        r_ov = client.get("/api/overview")
+        assert r_ov.status_code == 200
+        assert r_ov.json()["real_revenue_vnd"] >= 9_000_000
+
+        # 5. Zalo Personal Bridge Webhook + Zalo OA Webhook + Facebook Verify
+        r_zp = client.post("/webhooks/zalo-personal", json={
+            "senderId": "zalo_uid_999",
+            "senderName": "Chị Lan",
+            "content": "Cho chị hỏi chi phí trả góp gói bên em nhé",
+        })
+        assert r_zp.status_code == 200
+        assert r_zp.json()["reply_text"]
+
+        r_zoa = client.post("/webhooks/zalo-oa", json={
+            "event_name": "user_send_text",
+            "sender": {"id": "oa_user_1"},
+            "message": {"text": "Tư vấn giúp mình gói chuyển đổi số"},
+        })
+        assert r_zoa.status_code == 200
+        assert r_zoa.json()["status"] == "processed"
+
+        r_fb = client.get("/webhooks/facebook?hub.mode=subscribe&hub.verify_token=ictu_cdso_verify_2026&hub.challenge=CHALLENGE_OK")
+        assert r_fb.status_code == 200
+        assert r_fb.text == "CHALLENGE_OK"
+
+        # 6. Xuất file Excel thật
+        r_xlsx = client.get("/api/export/excel")
+        assert r_xlsx.status_code == 200
+        assert len(r_xlsx.content) > 1000
+
+        # 7. Xóa item KB vừa tạo & kiểm tra dữ liệu vẫn bền vững trong SQLite
+        assert client.delete(f"/api/kb/{kb_id}").status_code == 200
+        assert len(db_mod.list_leads()) >= 22

@@ -1,15 +1,19 @@
-# MVP DEMO WEB APP: AI COPILOT TỐI ƯU SALE & MARKETING
+# HỆ THỐNG THỰC CHIẾN AI SALE & MARKETING ENGINE (SME)
 
-Ứng dụng demo thực tế cho **Đề tài số 1 (Lê Hồng Sơn - DTC235200647 - ICTU)**.
+Phiên bản vận hành thực tế cho **Đề tài số 1 (Lê Hồng Sơn - DTC235200647 - ICTU)**.
 
-## Tính năng tích hợp trong bản MVP
-1. **Tổng quan & Báo cáo ngược Marketing (Closed-Loop):** Đọc trực tiếp dữ liệu từ `Du_Lieu_Khao_Sat_MockData.xlsx`, thống kê độ trễ cũ và đề xuất tối ưu ngân sách Ads theo từng kênh (Zalo OA, Facebook Ads, Website Form, TikTok).
-2. **Sale Copilot & Lead Scoring minh bạch (Chống Black Box):** Chấm điểm `HOT / WARM / COLD` kèm lý do cụ thể từng yếu tố cộng/trừ điểm, sinh kịch bản Sale 1-1 và chuỗi Marketing Automation.
-3. **Demo trực tiếp + Bảo mật Zero Trust (Data Masking):** Ẩn danh hóa số điện thoại/email trước khi gửi sang AI API (hỗ trợ cả Google Gemini API thật qua biến môi trường `GEMINI_API_KEY` lẫn chế độ Offline Sandbox).
-4. **Tính toán ROI & Vòng lặp phản hồi 24h (Closing the Loop):** Tự động tính lợi nhuận ròng, tỷ suất ROI, ngưỡng `Scale / Pivot / Terminate` và cảnh báo nếu tỷ lệ Sale duyệt kịch bản giảm dưới 60%.
+## Tính năng thực chiến đã triển khai
+1. **Cơ sở dữ liệu SQLite bền vững (`db.py`):** Lưu trữ `leads`, `messages` (chat đa lượt), `knowledge_base` (RAG), `followups` (Marketing Drip), `feedback_logs` và `settings` tại `src/mvp_app/data/sme_ai.db`.
+2. **Tích hợp AI đa nhà cung cấp + RAG động (`engine.py`):** Hỗ trợ **Google Gemini API** và **OpenAI-Compatible API** (OpenAI, DeepSeek, Groq, Ollama local) thông qua tab **5. Kết nối Thật** trên giao diện.
+3. **Webhook & Widget nhúng thật (`app.py`):**
+   - `POST /webhooks/website` & `GET /widget.js`: Nhúng khung chat AI trực tiếp lên bất kỳ Website/Landing Page nào.
+   - `POST /webhooks/zalo-oa`: Webhook Zalo OA v3 + tự động gửi tin nhắn phản hồi qua `openapi.zalo.me`.
+   - `GET/POST /webhooks/facebook`: Xác thực & phản hồi Messenger qua Meta Graph API.
+   - `POST /webhooks/zalo-personal`: Cầu nối nhận tin nhắn thật từ `src/zalo_personal_bot/zalo_live_bridge.js`.
+4. **Background Marketing Drip Scheduler & Xuất Excel thật:** Worker chạy ngầm mỗi 30 giây tự động gửi chăm sóc Warm/Cold đến hạn (tự hủy nếu Sale bấm `Chốt đơn`) và hỗ trợ xuất báo cáo `.xlsx` trực tiếp tại `/api/export/excel`.
 
-## Cách chạy trên máy tính
+## Khởi chạy vận hành thực tế
 ```bash
 python src/mvp_app/app.py
 ```
-Sau đó mở trình duyệt tại: `http://127.0.0.1:8000`
+Truy cập bảng điều khiển tại: `http://127.0.0.1:8000`

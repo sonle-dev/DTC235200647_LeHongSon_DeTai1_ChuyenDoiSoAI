@@ -1,0 +1,6 @@
+{
+  "imei": "NHAP_IMEI_ZALO_WEB_CUA_BAN",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+  "cookie": "DAN_CHUOI_COOKIE_HOAC_JSON_TU_J2TEAM_COOKIES_VAO_DAY",
+  "backendWebhookUrl": "http://127.0.0.1:8000/webhooks/zalo-personal"
+}
