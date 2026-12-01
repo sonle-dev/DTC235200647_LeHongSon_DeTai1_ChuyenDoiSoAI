@@ -219,6 +219,9 @@ class SettingsUpdateRequest(BaseModel):
     fb_page_access_token: str | None = None
     fb_verify_token: str | None = None
     auto_reply_zalo_personal: str | None = None
+    zalo_personal_filter_mode: str | None = None
+    zalo_personal_keywords: str | None = None
+    zalo_personal_blacklist: str | None = None
     auto_reply_zalo_oa: str | None = None
     auto_reply_website: str | None = None
 
@@ -648,7 +651,10 @@ def webhook_website(req: LeadAnalyzeRequest) -> dict[str, Any]:
 
 @app.post("/webhooks/zalo-personal")
 def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
-    """Endpoint nhận sự kiện trực tiếp từ Zalo Personal WebSocket Bridge (zalo_live_bridge.js)."""
+    """
+    Endpoint nhận sự kiện trực tiếp từ Zalo Personal WebSocket Bridge (zalo_live_bridge.js).
+    Tích hợp bộ lọc 3 lớp chống trả lời nhầm bạn bè/người thân trên nick Zalo cá nhân.
+    """
     sender_id = str(payload.get("senderId") or payload.get("sender_id") or "")
     sender_name = str(payload.get("senderName") or payload.get("sender_name") or "Khách Zalo")
     content = str(payload.get("content") or payload.get("message") or "").strip()
@@ -656,6 +662,49 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Thiếu nội dung tin nhắn")
 
     cfg = get_settings()
+
+    # Lớp 1: Chặn danh sách người thân / bạn bè / thầy cô (Blacklist)
+    blacklist_raw = cfg.get("zalo_personal_blacklist", "")
+    blacklist = [x.strip().lower() for x in blacklist_raw.split(",") if x.strip()]
+    name_low = sender_name.lower()
+    id_low = sender_id.lower()
+    if any(b in name_low or b == id_low for b in blacklist):
+        return {
+            "auto_reply_enabled": False,
+            "skipped": True,
+            "reason": "BLACKLIST_MATCH",
+            "reply_text": "",
+        }
+
+    # Kiểm tra xem người này đã từng là khách hàng trong phễu CRM chưa
+    conn = get_conn()
+    existing_lead = conn.execute(
+        "SELECT id FROM leads WHERE external_user_id = ? AND channel = 'Zalo Cá nhân' LIMIT 1",
+        (sender_id,),
+    ).fetchone()
+    conn.close()
+
+    # Lớp 2: Lọc theo chế độ (SMART_INTENT / WHITELIST_ONLY / ALL_INBOUND)
+    filter_mode = (cfg.get("zalo_personal_filter_mode") or "SMART_INTENT").upper()
+    if filter_mode == "WHITELIST_ONLY" and not existing_lead:
+        return {
+            "auto_reply_enabled": False,
+            "skipped": True,
+            "reason": "NOT_IN_CRM_WHITELIST",
+            "reply_text": "",
+        }
+
+    if filter_mode == "SMART_INTENT" and not existing_lead:
+        kws = [k.strip().lower() for k in cfg.get("zalo_personal_keywords", "").split(",") if k.strip()]
+        msg_low = content.lower()
+        if not any(kw in msg_low for kw in kws):
+            return {
+                "auto_reply_enabled": False,
+                "skipped": True,
+                "reason": "CASUAL_CHAT_IGNORED",
+                "reply_text": "",
+            }
+
     res = process_inbound_message(
         customer_name=sender_name,
         phone="",
@@ -666,6 +715,8 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
     )
     return {
         "auto_reply_enabled": cfg.get("auto_reply_zalo_personal", "true") == "true",
+        "skipped": False,
+        "reason": "BUSINESS_LEAD_MATCHED",
         "reply_text": res["scripts"]["sale_script"],
         "lead_id": res["lead_id"],
         "scoring": res["scoring"],

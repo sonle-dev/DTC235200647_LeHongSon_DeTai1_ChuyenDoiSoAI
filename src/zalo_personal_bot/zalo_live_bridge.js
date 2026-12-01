@@ -69,6 +69,11 @@ async function startBridge() {
       }
 
       const data = await resp.json();
+      if (data.skipped) {
+        console.log(`-> [BỎ QUA - KHÔNG PHẢI KHÁCH HÀNG] Lý do: ${data.reason} (Giữ nguyên chat riêng tư)`);
+        return;
+      }
+
       console.log(`-> AI Lead Score: ${data.scoring?.tier} (${data.scoring?.score}/100) | Mã: ${data.lead_id}`);
 
       if (data.auto_reply_enabled && data.reply_text) {

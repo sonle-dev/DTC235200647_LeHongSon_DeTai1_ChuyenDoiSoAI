@@ -342,6 +342,17 @@
         <label>Facebook Page Access Token & Verify Token</label>
         <input id="set-fb-token" type="password" placeholder="Page Access Token (Graph API)" />
         <input id="set-fb-verify" value="ictu_cdso_verify_2026" />
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <label>Chế độ lọc Zalo Cá nhân (Chống trả lời nhầm bạn bè/người thân)</label>
+        <select id="set-zp-mode">
+          <option value="SMART_INTENT">Lọc thông minh: Chỉ trả lời tin nhắn có từ khóa hỏi mua/tư vấn (Khuyên dùng)</option>
+          <option value="WHITELIST_ONLY">Chỉ trả lời người đã nằm trong phễu khách hàng CRM</option>
+          <option value="ALL_INBOUND">Trả lời tất cả tin nhắn 1-1 (Chỉ dùng cho nick bán hàng riêng)</option>
+        </select>
+        <label>Từ khóa nhận diện khách hàng (phân cách bằng dấu phẩy)</label>
+        <input id="set-zp-keywords" />
+        <label>Danh sách chặn người thân / bạn bè (Blacklist — không bao giờ tự trả lời)</label>
+        <input id="set-zp-blacklist" />
         <button class="btn btn-primary" onclick="saveSettings()">Lưu Cấu Hình Kết Nối Thật</button>
       </div>
 
@@ -446,6 +457,9 @@
     document.getElementById("set-model").value = cfg.ai_model || "gemini-2.0-flash";
     document.getElementById("set-openai-url").value = cfg.openai_base_url || "https://api.openai.com/v1";
     document.getElementById("set-fb-verify").value = cfg.fb_verify_token || "ictu_cdso_verify_2026";
+    document.getElementById("set-zp-mode").value = cfg.zalo_personal_filter_mode || "SMART_INTENT";
+    document.getElementById("set-zp-keywords").value = cfg.zalo_personal_keywords || "";
+    document.getElementById("set-zp-blacklist").value = cfg.zalo_personal_blacklist || "";
     document.getElementById("widget-code").textContent = `<script src="${window.location.origin}/widget.js"><\/script>`;
   }
 
@@ -618,6 +632,9 @@
       ai_model: document.getElementById("set-model").value,
       openai_base_url: document.getElementById("set-openai-url").value,
       fb_verify_token: document.getElementById("set-fb-verify").value,
+      zalo_personal_filter_mode: document.getElementById("set-zp-mode").value,
+      zalo_personal_keywords: document.getElementById("set-zp-keywords").value,
+      zalo_personal_blacklist: document.getElementById("set-zp-blacklist").value,
     };
     const gk = document.getElementById("set-gemini-key").value.trim();
     const ok = document.getElementById("set-openai-key").value.trim();

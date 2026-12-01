@@ -85,13 +85,32 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert r_ov.status_code == 200
         assert r_ov.json()["real_revenue_vnd"] >= 9_000_000
 
-        # 5. Zalo Personal Bridge Webhook + Zalo OA Webhook + Facebook Verify
+        # 5. Zalo Personal Bridge Webhook (Kiểm tra lọc tin nhắn bạn bè vs khách hàng thật)
+        r_casual = client.post("/webhooks/zalo-personal", json={
+            "senderId": "friend_123",
+            "senderName": "Minh Bạn Học",
+            "content": "Tối nay đi uống cafe không mày?",
+        })
+        assert r_casual.status_code == 200
+        assert r_casual.json()["skipped"] is True
+        assert r_casual.json()["reason"] == "CASUAL_CHAT_IGNORED"
+
+        r_mom = client.post("/webhooks/zalo-personal", json={
+            "senderId": "mom_01",
+            "senderName": "Mẹ",
+            "content": "Cho mẹ hỏi giá gói này là bao nhiêu",
+        })
+        assert r_mom.status_code == 200
+        assert r_mom.json()["skipped"] is True
+        assert r_mom.json()["reason"] == "BLACKLIST_MATCH"
+
         r_zp = client.post("/webhooks/zalo-personal", json={
             "senderId": "zalo_uid_999",
             "senderName": "Chị Lan",
             "content": "Cho chị hỏi chi phí trả góp gói bên em nhé",
         })
         assert r_zp.status_code == 200
+        assert r_zp.json()["skipped"] is False
         assert r_zp.json()["reply_text"]
 
         r_zoa = client.post("/webhooks/zalo-oa", json={

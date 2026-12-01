@@ -52,6 +52,9 @@ DEFAULT_SETTINGS = {
     "fb_page_access_token": "",
     "fb_verify_token": "ictu_cdso_verify_2026",
     "auto_reply_zalo_personal": "true",
+    "zalo_personal_filter_mode": "SMART_INTENT",
+    "zalo_personal_keywords": "giá,bao nhiêu,tư vấn,gói,mua,đăng ký,demo,học phí,chuyển đổi số,crm,báo giá,chi phí,ưu đãi,dịch vụ,sản phẩm,lộ trình,trả góp",
+    "zalo_personal_blacklist": "Mẹ,Bố,Vợ,Chồng,Thầy",
     "auto_reply_zalo_oa": "true",
     "auto_reply_website": "true",
 }
