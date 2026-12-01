@@ -125,6 +125,35 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert r_fb.status_code == 200
         assert r_fb.text == "CHALLENGE_OK"
 
+        # 5b. Kiểm tra chế độ TAGGED_ONLY: Chỉ trả lời tài khoản được gắn nhãn AI
+        client.post("/api/settings", json={"zalo_personal_filter_mode": "TAGGED_ONLY"})
+        r_untagged = client.post("/webhooks/zalo-personal", json={
+            "senderId": "uid_chua_gan_nhan",
+            "senderName": "Người Lạ",
+            "content": "Báo giá gói doanh nghiệp ngay cho anh",
+        })
+        assert r_untagged.status_code == 200
+        assert r_untagged.json()["skipped"] is True
+        assert r_untagged.json()["reason"] == "NOT_TAGGED_FOR_AI"
+
+        # Gắn nhãn AI cho uid_chua_gan_nhan -> Bot lập tức hỗ trợ & trả lời
+        r_tag = client.post("/api/tags", json={
+            "zalo_id": "uid_chua_gan_nhan",
+            "display_name": "Anh Hùng B2B",
+            "tag_label": "KHACH_HANG_AI",
+            "enabled": True,
+        })
+        assert r_tag.status_code == 200
+
+        r_tagged = client.post("/webhooks/zalo-personal", json={
+            "senderId": "uid_chua_gan_nhan",
+            "senderName": "Anh Hùng B2B",
+            "content": "Báo giá gói doanh nghiệp ngay cho anh",
+        })
+        assert r_tagged.status_code == 200
+        assert r_tagged.json()["skipped"] is False
+        assert r_tagged.json()["reply_text"]
+
         # 6. Xuất file Excel thật
         r_xlsx = client.get("/api/export/excel")
         assert r_xlsx.status_code == 200

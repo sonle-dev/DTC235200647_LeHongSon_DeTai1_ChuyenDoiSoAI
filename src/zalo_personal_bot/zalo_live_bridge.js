@@ -1,11 +1,7 @@
 /**
  * ZALO PERSONAL LIVE WEBSOCKET BRIDGE (THỰC CHIẾN)
- * Kết nối trực tiếp tài khoản Zalo cá nhân (zca-js v1.3.8) -> Backend FastAPI AI Engine.
- *
- * Cách chạy:
- * 1. Sao chép zalo_session.example.json thành zalo_session.json và điền imei, userAgent, cookie từ chat.zalo.me.
- * 2. Chạy Backend AI: python src/mvp_app/app.py
- * 3. Chạy Bridge này: node src/zalo_personal_bot/zalo_live_bridge.js
+ * Hỗ trợ gắn nhãn trực tiếp trên Zalo bằng lệnh #ai / #stop (tự động thu hồi tin nhắn lệnh)
+ * hoặc gắn nhãn trên Dashboard Web (Chế độ TAGGED_ONLY).
  */
 
 const fs = require("fs");
@@ -18,34 +14,35 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function randomDelay(minMs = 2000, maxMs = 4000) {
+function randomDelay(minMs = 2200, maxMs = 4000) {
   return Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
 }
 
 async function startBridge() {
   if (!fs.existsSync(SESSION_PATH)) {
     console.error("[LỖI] Chưa có file zalo_session.json.");
-    console.error("-> Hãy copy file zalo_session.example.json thành zalo_session.json và điền imei + cookie Zalo Web.");
     process.exit(1);
   }
 
   const session = JSON.parse(fs.readFileSync(SESSION_PATH, "utf8"));
   const webhookUrl = session.backendWebhookUrl || "http://127.0.0.1:8000/webhooks/zalo-personal";
+  const baseApiUrl = webhookUrl.replace(/\/webhooks\/zalo-personal$/, "");
 
-  console.log("[1/3] Đang đăng nhập phiên Zalo Cá nhân...");
-  const zalo = new Zalo({
-    imei: session.imei,
-    cookie: session.cookie,
-    userAgent: session.userAgent,
-  });
+  console.log("[1/3] Đang đăng nhập phiên Zalo Cá nhân (selfListen: true)...");
+  const zalo = new Zalo(
+    {
+      imei: session.imei,
+      cookie: session.cookie,
+      userAgent: session.userAgent,
+    },
+    { selfListen: true }
+  );
 
   const api = await zalo.login();
-  console.log("[2/3] Đăng nhập Zalo thành công! Đang lắng nghe tin nhắn 1-1...");
+  console.log("[2/3] Đăng nhập Zalo thành công! Gõ #ai hoặc #stop trong khung chat bất kỳ để gắn/gỡ nhãn AI.");
 
   api.listener.on("message", async (message) => {
     try {
-      // Chỉ xử lý tin nhắn đến trực tiếp từ khách hàng (Inbound DirectMessage), bỏ qua nhóm và tin tự gửi
-      if (message.isSelf) return;
       if (message.type !== MessageType.DirectMessage) return;
       if (typeof message.data?.content !== "string") return;
 
@@ -54,9 +51,31 @@ async function startBridge() {
       const content = message.data.content.trim();
       if (!content) return;
 
+      // Lệnh gắn/gỡ nhãn nhanh do chính chủ tài khoản gõ trong khung chat Zalo
+      if (message.isSelf) {
+        const cmd = content.toLowerCase();
+        if (cmd === "#ai" || cmd === "#bat") {
+          await fetch(`${baseApiUrl}/api/tags`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ zalo_id: senderId, display_name: senderName, tag_label: "KHACH_HANG_AI", enabled: true }),
+          });
+          console.log(`\n[ĐÃ GẮN NHÃN AI] Tài khoản ${senderName} (${senderId}) -> AI sẽ tự động hỗ trợ người này!`);
+          try { await api.undo(message); } catch (_) {}
+        } else if (cmd === "#stop" || cmd === "#tat") {
+          await fetch(`${baseApiUrl}/api/tags`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ zalo_id: senderId, display_name: senderName, tag_label: "KHACH_HANG_AI", enabled: false }),
+          });
+          console.log(`\n[ĐÃ GỠ NHÃN AI] Tài khoản ${senderName} (${senderId}) -> AI đã tắt hỗ trợ cho người này.`);
+          try { await api.undo(message); } catch (_) {}
+        }
+        return;
+      }
+
       console.log(`\n[ZALO INBOUND] Từ ${senderName} (${senderId}): "${content}"`);
 
-      // Gửi sang hệ thống FastAPI AI (Masking + Lead Scoring + RAG + Lưu SQLite)
       const resp = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -70,7 +89,7 @@ async function startBridge() {
 
       const data = await resp.json();
       if (data.skipped) {
-        console.log(`-> [BỎ QUA - KHÔNG PHẢI KHÁCH HÀNG] Lý do: ${data.reason} (Giữ nguyên chat riêng tư)`);
+        console.log(`-> [BỎ QUA] Lý do: ${data.reason} (Chưa gắn nhãn AI / không phải khách hàng)`);
         return;
       }
 
@@ -83,8 +102,6 @@ async function startBridge() {
 
         await api.sendMessage(data.reply_text, message.threadId, MessageType.DirectMessage);
         console.log(`[ZALO ĐÃ TRẢ LỜI]: "${data.reply_text}"`);
-      } else {
-        console.log("-> Chế độ tự động trả lời đang tắt, Sale trả lời trên Dashboard.");
       }
     } catch (err) {
       console.error("[LỖI XỬ LÝ TIN NHẮN]:", err.message);

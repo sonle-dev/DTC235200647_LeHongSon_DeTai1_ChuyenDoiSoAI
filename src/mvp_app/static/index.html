@@ -345,7 +345,8 @@
         <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
         <label>Chế độ lọc Zalo Cá nhân (Chống trả lời nhầm bạn bè/người thân)</label>
         <select id="set-zp-mode">
-          <option value="SMART_INTENT">Lọc thông minh: Chỉ trả lời tin nhắn có từ khóa hỏi mua/tư vấn (Khuyên dùng)</option>
+          <option value="TAGGED_ONLY">Chỉ hỗ trợ tài khoản được Gắn Nhãn AI (#ai hoặc gắn nhãn bên phải)</option>
+          <option value="SMART_INTENT">Lọc thông minh: Chỉ trả lời tin nhắn có từ khóa hỏi mua/tư vấn</option>
           <option value="WHITELIST_ONLY">Chỉ trả lời người đã nằm trong phễu khách hàng CRM</option>
           <option value="ALL_INBOUND">Trả lời tất cả tin nhắn 1-1 (Chỉ dùng cho nick bán hàng riêng)</option>
         </select>
@@ -357,6 +358,20 @@
       </div>
 
       <div class="card">
+        <h2>Gắn Nhãn Tài Khoản Được AI Hỗ Trợ (TAGGED_ONLY)</h2>
+        <div class="mask-box">
+          <strong>Mẹo gắn nhãn siêu nhanh ngay trên Zalo:</strong> Trong khung chat Zalo với khách hàng, bạn chỉ cần nhắn <code>#ai</code> (bot sẽ tự gắn nhãn &amp; tự thu hồi chữ #ai) hoặc <code>#stop</code> để tắt AI cho người đó.
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="tag-zid" placeholder="Zalo ID hoặc Tên nick (VD: Chị Lan)" style="margin:0;flex:1;" />
+          <input id="tag-name" placeholder="Tên hiển thị (tùy chọn)" style="margin:0;flex:1;" />
+          <button class="btn btn-primary" onclick="addTagAccount()">Gắn Nhãn AI</button>
+        </div>
+        <table style="margin-bottom:16px;">
+          <thead><tr><th>Zalo ID / Tên</th><th>Nhãn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody id="tbody-tags"></tbody>
+        </table>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
         <h2>Vận Hành Thực Chiến & Nhật Ký Closing the Loop (24h)</h2>
         <div class="mask-box">
           <strong>1. Kết nối Zalo Cá nhân thật 24/7 (Live WebSocket Bridge):</strong><br/>
@@ -408,13 +423,14 @@
   }
 
   async function loadAll() {
-    const [ov, ld, kb, fup, fb, st] = await Promise.all([
+    const [ov, ld, kb, fup, fb, st, tg] = await Promise.all([
       fetch("/api/overview").then(r => r.json()),
       fetch("/api/leads").then(r => r.json()),
       fetch("/api/kb").then(r => r.json()),
       fetch("/api/followups").then(r => r.json()),
       fetch("/api/feedback").then(r => r.json()),
       fetch("/api/settings").then(r => r.json()),
+      fetch("/api/tags").then(r => r.json()),
     ]);
     ALL_LEADS = ld.leads;
 
@@ -451,6 +467,7 @@
     renderKb(kb.items);
     renderFollowups(fup.followups);
     renderFeedback(fb);
+    renderTags(tg.tags || []);
 
     const cfg = st.settings;
     document.getElementById("set-provider").value = cfg.ai_provider || "gemini";
@@ -651,6 +668,52 @@
       body: JSON.stringify(body),
     });
     alert("Đã lưu cấu hình kết nối thật thành công!");
+    await loadAll();
+  }
+
+  function renderTags(tags) {
+    if (!tags.length) {
+      document.getElementById("tbody-tags").innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Chưa có tài khoản nào được gắn nhãn AI. Gõ <code>#ai</code> trong Zalo hoặc thêm trực tiếp ở trên.</td></tr>`;
+      return;
+    }
+    document.getElementById("tbody-tags").innerHTML = tags.map(t => `
+      <tr>
+        <td><strong>${t.display_name || t.zalo_id}</strong><br/><span style="font-size:11px;color:var(--muted)">${t.zalo_id}</span></td>
+        <td><span class="pill pill-COLD">${t.tag_label}</span></td>
+        <td><span class="pill ${t.enabled ? 'pill-OK' : 'pill-HOT'}">${t.enabled ? 'ĐANG BẬT AI' : 'ĐÃ TẮT'}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm" onclick="toggleTag('${t.zalo_id}', '${t.display_name}', ${t.enabled ? 'false' : 'true'})">${t.enabled ? 'Tắt' : 'Bật'}</button>
+          <button class="btn btn-danger btn-sm" onclick="removeTag(${t.id})">Xóa</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function addTagAccount() {
+    const zid = document.getElementById("tag-zid").value.trim();
+    const dname = document.getElementById("tag-name").value.trim();
+    if (!zid) return;
+    await fetch("/api/tags", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ zalo_id: zid, display_name: dname || zid, tag_label: "KHACH_HANG_AI", enabled: true }),
+    });
+    document.getElementById("tag-zid").value = "";
+    document.getElementById("tag-name").value = "";
+    await loadAll();
+  }
+
+  async function toggleTag(zalo_id, display_name, enabled) {
+    await fetch("/api/tags", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ zalo_id, display_name, tag_label: "KHACH_HANG_AI", enabled }),
+    });
+    await loadAll();
+  }
+
+  async function removeTag(id) {
+    await fetch(`/api/tags/${id}`, { method: "DELETE" });
     await loadAll();
   }
 

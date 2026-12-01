@@ -30,14 +30,18 @@ try:
         add_kb_item,
         clear_sample_leads,
         delete_kb_item,
+        delete_tagged_account,
         get_conn,
         get_kb_items,
         get_settings,
         hash_phone,
         init_db,
+        is_account_tagged,
         list_leads,
+        list_tagged_accounts,
         row_to_lead_dict,
         update_settings,
+        upsert_tagged_account,
     )
     from .engine import (
         compute_marketing_closed_loop,
@@ -51,14 +55,18 @@ except ImportError:
         add_kb_item,
         clear_sample_leads,
         delete_kb_item,
+        delete_tagged_account,
         get_conn,
         get_kb_items,
         get_settings,
         hash_phone,
         init_db,
+        is_account_tagged,
         list_leads,
+        list_tagged_accounts,
         row_to_lead_dict,
         update_settings,
+        upsert_tagged_account,
     )
     from engine import (  # type: ignore
         compute_marketing_closed_loop,
@@ -649,11 +657,36 @@ def webhook_website(req: LeadAnalyzeRequest) -> dict[str, Any]:
     )
 
 
+class TagRequest(BaseModel):
+    zalo_id: str
+    display_name: str = ""
+    tag_label: str = "KHACH_HANG_AI"
+    enabled: bool = True
+
+
+@app.get("/api/tags")
+def api_list_tags() -> dict[str, Any]:
+    return {"tags": list_tagged_accounts()}
+
+
+@app.post("/api/tags")
+def api_upsert_tag(req: TagRequest) -> dict[str, Any]:
+    row = upsert_tagged_account(req.zalo_id, req.display_name, req.tag_label, req.enabled)
+    return {"tag": row}
+
+
+@app.delete("/api/tags/{tag_id}")
+def api_delete_tag(tag_id: int) -> dict[str, Any]:
+    if not delete_tagged_account(tag_id):
+        raise HTTPException(status_code=404, detail="Không tìm thấy nhãn")
+    return {"deleted": True}
+
+
 @app.post("/webhooks/zalo-personal")
 def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
     """
     Endpoint nhận sự kiện trực tiếp từ Zalo Personal WebSocket Bridge (zalo_live_bridge.js).
-    Tích hợp bộ lọc 3 lớp chống trả lời nhầm bạn bè/người thân trên nick Zalo cá nhân.
+    Hỗ trợ 4 chế độ kiểm soát: TAGGED_ONLY (chỉ tài khoản được gắn nhãn), SMART_INTENT, WHITELIST_ONLY, ALL_INBOUND.
     """
     sender_id = str(payload.get("senderId") or payload.get("sender_id") or "")
     sender_name = str(payload.get("senderName") or payload.get("sender_name") or "Khách Zalo")
@@ -684,8 +717,16 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
     ).fetchone()
     conn.close()
 
-    # Lớp 2: Lọc theo chế độ (SMART_INTENT / WHITELIST_ONLY / ALL_INBOUND)
+    # Lớp 2: Lọc theo chế độ
     filter_mode = (cfg.get("zalo_personal_filter_mode") or "SMART_INTENT").upper()
+    if filter_mode == "TAGGED_ONLY" and not is_account_tagged(sender_id, sender_name):
+        return {
+            "auto_reply_enabled": False,
+            "skipped": True,
+            "reason": "NOT_TAGGED_FOR_AI",
+            "reply_text": "",
+        }
+
     if filter_mode == "WHITELIST_ONLY" and not existing_lead:
         return {
             "auto_reply_enabled": False,

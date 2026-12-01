@@ -151,6 +151,15 @@ def init_db(db_path: Path | None = None, seed_mock: bool = True) -> None:
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS tagged_accounts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            zalo_id TEXT UNIQUE NOT NULL,
+            display_name TEXT NOT NULL DEFAULT '',
+            tag_label TEXT NOT NULL DEFAULT 'KHACH_HANG_AI',
+            enabled INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        );
         """
     )
 
@@ -337,3 +346,61 @@ def clear_sample_leads(db_path: Path | None = None) -> int:
     conn.commit()
     conn.close()
     return deleted
+
+
+def list_tagged_accounts(db_path: Path | None = None) -> list[dict[str, Any]]:
+    conn = get_conn(db_path)
+    rows = conn.execute("SELECT * FROM tagged_accounts ORDER BY id DESC").fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def upsert_tagged_account(
+    zalo_id: str,
+    display_name: str = "",
+    tag_label: str = "KHACH_HANG_AI",
+    enabled: bool = True,
+    db_path: Path | None = None,
+) -> dict[str, Any]:
+    conn = get_conn(db_path)
+    now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    clean_id = zalo_id.strip()
+    existing = conn.execute("SELECT id, display_name FROM tagged_accounts WHERE zalo_id = ?", (clean_id,)).fetchone()
+    if existing:
+        use_name = display_name.strip() or existing["display_name"] or clean_id
+        conn.execute(
+            "UPDATE tagged_accounts SET display_name = ?, tag_label = ?, enabled = ? WHERE id = ?",
+            (use_name, tag_label.strip() or "KHACH_HANG_AI", 1 if enabled else 0, existing["id"]),
+        )
+    else:
+        conn.execute(
+            "INSERT INTO tagged_accounts (zalo_id, display_name, tag_label, enabled, created_at) VALUES (?, ?, ?, ?, ?)",
+            (clean_id, display_name.strip() or clean_id, tag_label.strip() or "KHACH_HANG_AI", 1 if enabled else 0, now_iso),
+        )
+    conn.commit()
+    row = dict(conn.execute("SELECT * FROM tagged_accounts WHERE zalo_id = ?", (clean_id,)).fetchone())
+    conn.close()
+    return row
+
+
+def delete_tagged_account(tag_id: int, db_path: Path | None = None) -> bool:
+    conn = get_conn(db_path)
+    cur = conn.execute("DELETE FROM tagged_accounts WHERE id = ?", (tag_id,))
+    conn.commit()
+    ok = cur.rowcount > 0
+    conn.close()
+    return ok
+
+
+def is_account_tagged(sender_id: str, sender_name: str = "", db_path: Path | None = None) -> bool:
+    conn = get_conn(db_path)
+    rows = conn.execute("SELECT zalo_id, display_name FROM tagged_accounts WHERE enabled = 1").fetchall()
+    conn.close()
+    sid = (sender_id or "").strip().lower()
+    sname = (sender_name or "").strip().lower()
+    for r in rows:
+        tid = (r["zalo_id"] or "").strip().lower()
+        tname = (r["display_name"] or "").strip().lower()
+        if (sid and sid == tid) or (sname and tid and sname == tid) or (sname and tname and sname == tname):
+            return True
+    return False
