@@ -83,6 +83,11 @@ Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh ngh
 ├── Slide_ThuyetTrinh_DeTai1_SaleMarketingAI.pptx         # Bộ 11 Slide thuyết trình Business Pitching (10 phút)
 ├── Du_Lieu_Khao_Sat_MockData.xlsx                        # File Excel dữ liệu đối chứng thực tế
 └── src/
+    ├── mvp_app/                                       # Web App MVP Demo hoàn chỉnh (FastAPI + UI)
+    │   ├── app.py                                     # REST API Server & Dashboard
+    │   ├── engine.py                                  # Lõi Data Masking, Lead Scoring, RAG & ROI
+    │   ├── static/index.html                          # Giao diện trình diễn 4 tab trực quan
+    │   └── tests/test_mvp.py                          # Kiểm thử tự động (5/5 passed)
     └── zalo_personal_bot/                             # Mã nguồn module tự động hóa Zalo cá nhân
         ├── zalo_ai_service.js                         # Lõi xử lý AI & giả lập độ trễ người thật
         ├── config.example.json                        # Cấu hình API key & kho tri thức

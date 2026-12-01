@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Sale & Marketing Copilot — Chuyển đổi số SME (ICTU)</title>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --blue: #005a9c;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --border: #dce4f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --hot: #dc2626;
+      --hot-bg: #fee2e2;
+      --warm: #d97706;
+      --warm-bg: #fef3c7;
+      --cold: #0284c7;
+      --cold-bg: #e0f2fe;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, #0f294a 0%, #1d4e89 100%);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15,41,74,0.18);
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .badge-header {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    nav button {
+      background: none;
+      border: none;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    nav button.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+    main { max-width: 1280px; margin: 24px auto; padding: 0 20px 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--navy); margin: 6px 0; }
+    .kpi-sub { font-size: 12.5px; color: var(--green); font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-HOT { background: var(--hot-bg); color: var(--hot); }
+    .pill-WARM { background: var(--warm-bg); color: var(--warm); }
+    .pill-COLD { background: var(--cold-bg); color: var(--cold); }
+    .pill-OK { background: var(--green-bg); color: var(--green); }
+    .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-accept { background: var(--green); border-color: var(--green); color: #fff; font-size: 12px; padding: 5px 10px; }
+    .btn-reject { background: #fff; border-color: var(--hot); color: var(--hot); font-size: 12px; padding: 5px 10px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    .reason-list { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
+    .script-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--blue);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+    .mask-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .alert-ok { background: var(--green-bg); color: var(--green); }
+    .alert-warn { background: var(--hot-bg); color: var(--hot); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>HỆ THỐNG AI COPILOT TỐI ƯU SALE & MARKETING (SME)</h1>
+    <p>Đề tài số 1 • Leader: Lê Hồng Sơn (DTC235200647) & Nhóm 7 thành viên — ICTU</p>
+  </div>
+  <div class="badge-header">MVP Demo • Zero Trust + RAG + Closed-Loop</div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('tab-overview', this)">1. Tổng quan & Marketing Closed-Loop</button>
+  <button onclick="switchTab('tab-leads', this)">2. Sale Copilot & Lead Scoring (20+ Leads)</button>
+  <button onclick="switchTab('tab-live', this)">3. Demo Trực tiếp (Zalo / Web + Zero Trust)</button>
+  <button onclick="switchTab('tab-roi', this)">4. Tính toán ROI & Vòng lặp 24h (Bài 7 & 8)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng Lead Đã Xử Lý</div>
+        <div class="kpi-val" id="kpi-total">--</div>
+        <div class="kpi-sub" id="kpi-tiers">Hot / Warm / Cold</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Thời Gian Phản Hồi (FRT)</div>
+        <div class="kpi-val" id="kpi-frt">--</div>
+        <div class="kpi-sub">AI rút ngắn xuống &lt; 2 phút (24/7)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lợi Nhuận Ròng Tăng Thêm</div>
+        <div class="kpi-val" id="kpi-profit">+75.000.000 đ</div>
+        <div class="kpi-sub" id="kpi-roi">ROI: 1.500% / tháng</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tỷ Lệ Sale Duyệt Kịch Bản AI</div>
+        <div class="kpi-val" id="kpi-accept">--%</div>
+        <div class="kpi-sub" id="kpi-accept-status">Cơ chế Closing the Loop 24h</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Báo Cáo Ngược Cho Marketing (Closed-Loop Ad Optimization)</h2>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:-6px;">
+        AI tổng hợp chất lượng chuyển đổi từ hội thoại của Sale để báo ngược lại cho đội Marketing biết kênh nào ra khách nóng thật sự, từ đó dồn ngân sách quảng cáo đúng chỗ.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Kênh Quảng Cáo / Tiếp Cận</th>
+            <th>Tổng Lead</th>
+            <th>Hot / Warm / Cold</th>
+            <th>Tỷ lệ Hot Lead</th>
+            <th>Độ trễ cũ TB</th>
+            <th>Đề xuất tối ưu ngân sách Marketing</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-channels"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: LEADS & SALE COPILOT -->
+  <section id="tab-leads" class="tab-panel">
+    <div class="card">
+      <h2>Bảng Phân Loại Lead Tự Động & Gợi Ý Kịch Bản (Sale + Marketing)</h2>
+      <div class="filters">
+        <button class="btn btn-primary" onclick="filterLeads('ALL')">Tất cả</button>
+        <button class="btn" onclick="filterLeads('HOT')">HOT Lead</button>
+        <button class="btn" onclick="filterLeads('WARM')">WARM Lead</button>
+        <button class="btn" onclick="filterLeads('COLD')">COLD Lead</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Mã KH & Kênh</th>
+            <th>Nhu cầu & Điểm nghẽn cũ</th>
+            <th>AI Chấm Điểm & Giải thích (Chống Black Box)</th>
+            <th>Kịch bản AI Gợi ý (Sale 1-1 & Marketing)</th>
+            <th>Phản hồi Sale (Bài 7)</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-leads"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE DEMO -->
+  <section id="tab-live" class="tab-panel">
+    <div class="split">
+      <div class="card">
+        <h2>Giả Lập Khách Hàng Nhắn Tin Mới (Zalo / Web / FB)</h2>
+        <label>Tên khách hàng</label>
+        <input id="in-name" value="Anh Minh Tuấn" />
+        <label>Số điện thoại (Sẽ bị Data Masking trước khi gửi AI)</label>
+        <input id="in-phone" value="0912345678" />
+        <label>Kênh tiếp cận</label>
+        <select id="in-channel">
+          <option value="Zalo OA">Zalo OA</option>
+          <option value="Zalo Cá nhân">Zalo Cá nhân (WebSocket Bot)</option>
+          <option value="Facebook Ads">Facebook Ads</option>
+          <option value="Website Form">Website Form</option>
+        </select>
+        <label>Nội dung tin nhắn khách hàng</label>
+        <textarea id="in-msg" rows="4">Chào em, công ty anh đang cần tìm hiểu gói giải pháp chuyển đổi số CRM cho đội ngũ 12 nhân sự. Báo giá gói Team giúp anh nhé, gọi lại số 0912345678 cho anh.</textarea>
+        <button class="btn btn-primary" onclick="runLiveDemo()">Chạy AI Phân Tích & Sinh Kịch Bản (< 2s)</button>
+      </div>
+
+      <div class="card">
+        <h2>Kết Quả Xử Lý Thời Gian Thực</h2>
+        <div id="live-result">
+          <p style="color:var(--muted);font-size:14px;">Nhập tin nhắn bên trái và bấm nút để xem luồng Zero Trust Data Masking, AI Lead Scoring giải thích minh bạch và kịch bản RAG.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ROI & FEEDBACK -->
+  <section id="tab-roi" class="tab-panel">
+    <div class="split">
+      <div class="card">
+        <h2>Mô Phỏng Bài Toán Kinh Tế Doanh Nghiệp (ROI)</h2>
+        <label>Ngân sách Marketing / tháng (VNĐ)</label>
+        <input type="number" id="roi-budget" value="40000000" />
+        <label>Chi phí 1 Lead - CPL (VNĐ)</label>
+        <input type="number" id="roi-cpl" value="100000" />
+        <label>Tỷ lệ chốt đơn cũ (%)</label>
+        <input type="number" step="0.5" id="roi-crold" value="5.0" />
+        <label>Tỷ lệ chốt đơn sau AI (%)</label>
+        <input type="number" step="0.5" id="roi-crnew" value="9.0" />
+        <label>Giá trị trung bình 1 đơn hàng (VNĐ)</label>
+        <input type="number" id="roi-deal" value="5000000" />
+        <label>Chi phí công nghệ Cloud & AI / tháng (VNĐ)</label>
+        <input type="number" id="roi-tech" value="5000000" />
+        <button class="btn btn-primary" onclick="recalcRoi()">Tính Toán Hiệu Quả Đầu Tư</button>
+        <div id="roi-output" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Nhật Ký Đóng Vòng Lặp Phản Hồi 24h (Closing the Loop - Bài 7)</h2>
+        <div id="feedback-banner" class="alert-banner alert-ok">Đang tải trạng thái...</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Giờ</th>
+              <th>Mã KH</th>
+              <th>Hành động</th>
+              <th>Ghi chú tinh chỉnh Prompt</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-feedback"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  let ALL_LEADS = [];
+
+  function fmtVnd(n) {
+    return Number(n).toLocaleString("vi-VN") + " VNĐ";
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  async function loadAll() {
+    const [ovRes, leadsRes, fbRes] = await Promise.all([
+      fetch("/api/overview").then(r => r.json()),
+      fetch("/api/leads").then(r => r.json()),
+      fetch("/api/feedback").then(r => r.json()),
+    ]);
+    ALL_LEADS = leadsRes.leads;
+
+    document.getElementById("kpi-total").textContent = ovRes.total_leads;
+    const tb = ovRes.tier_breakdown;
+    document.getElementById("kpi-tiers").textContent = `HOT: ${tb.HOT} | WARM: ${tb.WARM} | COLD: ${tb.COLD}`;
+    document.getElementById("kpi-frt").textContent = `${ovRes.avg_old_delay_min}p -> ${ovRes.ai_target_delay_min}p`;
+    document.getElementById("kpi-profit").textContent = "+" + fmtVnd(ovRes.roi_default.net_profit);
+    document.getElementById("kpi-roi").textContent = `ROI: ${ovRes.roi_default.roi_pct}% (Hoàn vốn tháng 1)`;
+    document.getElementById("kpi-accept").textContent = ovRes.acceptance_rate_pct + "%";
+
+    const chHtml = ovRes.closed_loop_channels.map(c => `
+      <tr>
+        <td><strong>${c.channel}</strong></td>
+        <td>${c.total_leads}</td>
+        <td><span class="pill pill-HOT">${c.hot_count}</span> / <span class="pill pill-WARM">${c.warm_count}</span> / <span class="pill pill-COLD">${c.cold_count}</span></td>
+        <td><strong>${c.hot_rate_pct}%</strong></td>
+        <td>${c.avg_delay_min} phút</td>
+        <td>${c.marketing_recommendation}</td>
+      </tr>
+    `).join("");
+    document.getElementById("tbody-channels").innerHTML = chHtml;
+
+    renderLeads(ALL_LEADS);
+    renderFeedback(fbRes);
+    renderRoiBox(ovRes.roi_default);
+  }
+
+  function renderLeads(list) {
+    const html = list.map(l => `
+      <tr>
+        <td>
+          <strong>${l.ma_kh}</strong><br/>
+          <span style="font-size:12px;color:var(--muted)">${l.kenh}</span><br/>
+          <span style="font-size:12px;color:#b91c1c">Trễ cũ: ${l.do_tre_phut}p</span>
+        </td>
+        <td>
+          <strong>${l.nhu_cau}</strong><br/>
+          <span style="font-size:12px;color:var(--muted)">Hiện trạng: ${l.trang_thai_cu} (${l.diem_nghen})</span>
+        </td>
+        <td>
+          <span class="pill pill-${l.ai_tier}">${l.ai_tier} (${l.ai_score}/100)</span>
+          <ul class="reason-list">
+            ${l.explainability.map(r => `<li>${r}</li>`).join("")}
+          </ul>
+        </td>
+        <td>
+          <strong>${l.action_channel}</strong>
+          <div class="script-box">${l.sale_script}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+            <strong>Marketing Automation:</strong> ${l.marketing_sequence[0]}
+          </div>
+        </td>
+        <td style="white-space:nowrap;">
+          <button class="btn-accept" onclick="sendFeedback('${l.ma_kh}', 'ACCEPT')">Duyệt gửi</button>
+          <button class="btn-reject" onclick="sendFeedback('${l.ma_kh}', 'REJECT')">Báo sửa</button>
+        </td>
+      </tr>
+    `).join("");
+    document.getElementById("tbody-leads").innerHTML = html;
+  }
+
+  function filterLeads(tier) {
+    if (tier === "ALL") return renderLeads(ALL_LEADS);
+    renderLeads(ALL_LEADS.filter(x => x.ai_tier === tier));
+  }
+
+  async function sendFeedback(ma_kh, action) {
+    let note = "";
+    if (action === "REJECT") {
+      note = prompt(`Nhập lý do cần chỉnh kịch bản AI cho ${ma_kh}:`, "Câu chữ cần ngắn gọn hơn") || "Cần tinh chỉnh Prompt";
+    }
+    const res = await fetch("/api/feedback", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ ma_kh, action, note }),
+    }).then(r => r.json());
+    await loadAll();
+    alert(`Đã ghi nhận phản hồi (${action}). Tỷ lệ Sale chấp nhận AI hiện tại: ${res.acceptance_rate_pct}%`);
+  }
+
+  function renderFeedback(fb) {
+    const banner = document.getElementById("feedback-banner");
+    if (fb.closing_loop_alert) {
+      banner.className = "alert-banner alert-warn";
+      banner.textContent = `CẢNH BÁO ĐÓNG VÒNG LẶP (Acceptance Rate: ${fb.acceptance_rate_pct}% < 60%): Đội kỹ thuật cần tinh chỉnh Prompt trong vòng 24 giờ!`;
+    } else {
+      banner.className = "alert-banner alert-ok";
+      banner.textContent = `HỆ THỐNG ỔN ĐỊNH — Tỷ lệ Sale chấp nhận kịch bản AI: ${fb.acceptance_rate_pct}% (Đạt ngưỡng >= 60%).`;
+    }
+    document.getElementById("tbody-feedback").innerHTML = fb.logs.map(l => `
+      <tr>
+        <td>${l.timestamp}</td>
+        <td><strong>${l.ma_kh}</strong></td>
+        <td><span class="pill ${l.action === 'ACCEPT' ? 'pill-OK' : 'pill-HOT'}">${l.action}</span></td>
+        <td>${l.note}</td>
+      </tr>
+    `).join("");
+  }
+
+  async function runLiveDemo() {
+    const payload = {
+      customer_name: document.getElementById("in-name").value,
+      phone: document.getElementById("in-phone").value,
+      channel: document.getElementById("in-channel").value,
+      message: document.getElementById("in-msg").value,
+    };
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload),
+    }).then(r => r.json());
+
+    const sc = res.scoring;
+    document.getElementById("live-result").innerHTML = `
+      <div class="mask-box">
+        <strong>1. Bảo mật Zero Trust (Data Masking trước khi gọi AI API):</strong><br/>
+        • SĐT gốc: <code>${res.zero_trust_masking.original_phone}</code> &rarr; Đã che: <strong>${res.zero_trust_masking.masked_phone}</strong><br/>
+        • Tin nhắn gửi sang AI: <em>"${res.zero_trust_masking.masked_message_sent_to_ai}"</em>
+      </div>
+      <div style="margin-bottom:12px;">
+        <strong>2. Phân loại AI & Chống Hộp Đen (Explainability):</strong><br/>
+        <span class="pill pill-${sc.tier}" style="margin-top:6px;">${sc.tier_label} — ${sc.score}/100 điểm</span>
+        <ul class="reason-list">
+          ${sc.explainability.map(e => `<li>${e}</li>`).join("")}
+        </ul>
+      </div>
+      <div>
+        <strong>3. Kịch bản Sale 1-1 (${res.scripts.ai_source} | Typing Delay: ${res.simulated_human_delay_ms}ms):</strong>
+        <div class="script-box">${res.scripts.sale_script}</div>
+      </div>
+      <div style="margin-top:12px;">
+        <strong>4. Chuỗi Marketing Automation dự phòng:</strong>
+        <ul class="reason-list" style="font-size:13px;color:var(--text);">
+          ${res.scripts.marketing_sequence.map(m => `<li>${m}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+    await loadAll();
+  }
+
+  function renderRoiBox(r) {
+    document.getElementById("roi-output").innerHTML = `
+      <div class="script-box" style="border-left-color: var(--green);">
+        • Tổng số Lead phát sinh: <strong>${r.leads_count} Leads/tháng</strong><br/>
+        • Số hợp đồng: <strong>${r.deals_old}</strong> (cũ) &rarr; <strong>${r.deals_new}</strong> (có AI) (<strong>+${r.extra_deals} hợp đồng</strong>)<br/>
+        • Doanh thu: ${fmtVnd(r.rev_old)} &rarr; <strong>${fmtVnd(r.rev_new)}</strong> (+${fmtVnd(r.rev_delta)})<br/>
+        • Chi phí AI & Cloud: ${fmtVnd(r.tech_cost)} (Quỹ dự phòng 15%: ${fmtVnd(r.contingency_fund)})<br/>
+        • <strong>Lợi nhuận ròng tăng thêm: +${fmtVnd(r.net_profit)}/tháng</strong><br/>
+        • <strong>ROI: ${r.roi_pct}%</strong> | CAC giảm: ${fmtVnd(r.cac_old)} &rarr; ${fmtVnd(r.cac_new)}<br/>
+        • Quyết định vòng đời (Bài 8.4): <span class="pill pill-OK">${r.lifecycle_gate}</span>
+      </div>
+    `;
+  }
+
+  async function recalcRoi() {
+    const payload = {
+      ad_budget: Number(document.getElementById("roi-budget").value),
+      cpl: Number(document.getElementById("roi-cpl").value),
+      cr_old_pct: Number(document.getElementById("roi-crold").value),
+      cr_new_pct: Number(document.getElementById("roi-crnew").value),
+      deal_value: Number(document.getElementById("roi-deal").value),
+      tech_cost: Number(document.getElementById("roi-tech").value),
+      contingency_pct: 15.0,
+    };
+    const r = await fetch("/api/roi", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload),
+    }).then(res => res.json());
+    renderRoiBox(r);
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
