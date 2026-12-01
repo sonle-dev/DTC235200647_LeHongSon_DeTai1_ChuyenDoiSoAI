@@ -24,25 +24,33 @@
 
 ---
 
-## 3. MỤC TIÊU CHUYỂN ĐỔI SỐ VÀ HỆ THỐNG KPIS
-* **Thời gian phản hồi đầu tiên (FRT):** Từ 45 - 65 phút xuống dưới 2 phút (24/7).
-* **Tỷ lệ thất thoát khách (Lead Drop):** Từ 20% - 25% về 0% (Không bỏ sót).
-* **Tỷ lệ chuyển đổi thành đơn (CR):** Từ 5.0% lên 8.0% - 9.0%.
-* **Thời gian làm báo cáo của Sale:** Từ 45 - 60 phút/ngày về 0 phút (Dashboard tự động).
-* **Chỉ số hài lòng khách hàng (CSAT):** Từ 3.4/5.0 lên trên 4.5/5.0.
+## 3. MỤC TIÊU CHUYỂN ĐỔI SỐ VÀ HỆ THỐNG KPIS (SALE & MARKETING)
+* **KPIs bộ phận Sale:**
+  * **Thời gian phản hồi đầu tiên (FRT):** Từ 45 - 65 phút xuống dưới 2 phút (24/7).
+  * **Tỷ lệ thất thoát khách (Lead Drop):** Từ 20% - 25% về 0% (Không bỏ sót).
+  * **Tỷ lệ chuyển đổi thành đơn (CR):** Từ 5.0% lên 8.0% - 9.0%.
+  * **Thời gian làm báo cáo của Sale:** Từ 45 - 60 phút/ngày về 0 phút (Dashboard tự động).
+* **KPIs bộ phận Marketing:**
+  * **Tỷ lệ Lead đạt chuẩn chất lượng (MQL $\rightarrow$ SQL):** Loại bỏ số ảo/rác, tăng tỷ lệ Lead chất lượng thực sự muốn mua từ 35% lên 65%.
+  * **Chi phí thu hút 1 đơn hàng (CAC):** Giảm từ 2.000.000 VNĐ/đơn xuống còn ~1.110.000 VNĐ/đơn (giảm 44% nhờ tăng tỷ lệ chốt trên cùng ngân sách 40 triệu).
+  * **Tỷ lệ tương tác chuỗi nuôi dưỡng tự động (Warm/Cold Nurturing):** Đạt tối thiểu 35% khách hàng phản hồi lại qua Zalo OA / Email tự động.
+* **KPI Trải nghiệm khách hàng (CX):** Chỉ số hài lòng khách hàng (**CSAT**) từ 3.4/5.0 lên trên 4.5/5.0.
 
 ---
 
-## 4. GIẢI PHÁP CÔNG NGHỆ VÀ QUY TRÌNH NGHIỆP VỤ MỚI
+## 4. GIẢI PHÁP CÔNG NGHỆ VÀ QUY TRÌNH NGHIỆP VỤ MỚI (CHUỖI KHÉP KÍN SALE & MARKETING)
 * **Tầng 1 - Thu thập đa kênh (Omnichannel & Zalo Automation Protocol):**
-  * Tích hợp Webhooks & RESTful API chính thức từ Website, Fanpage Facebook, Zalo OA.
+  * Tích hợp Webhooks & RESTful API chính thức từ Website, Fanpage Facebook, Zalo OA và các chiến dịch quảng cáo (Facebook Ads, TikTok Ads).
   * **Đột phá kỹ thuật Zalo cá nhân (Private WebSocket Protocol):** Tích hợp trực tiếp tài khoản Zalo cá nhân của nhân viên Sale qua giao thức mô phỏng người dùng (Reverse Engineering), áp dụng cơ chế tạo trễ giả lập gõ phím (Human Delay 2-4s) cho phép tự động phản hồi an toàn hàng nghìn tin nhắn/ngày mà không bị khóa tài khoản.
-* **Tầng 2 - Quản trị dữ liệu:** Quy trình ETL làm sạch, khử trùng số điện thoại, lưu trữ tập trung NoSQL/PostgreSQL.
+* **Tầng 2 - Quản trị dữ liệu:** Quy trình ETL làm sạch, khử trùng số điện thoại, lưu trữ tập trung NoSQL/PostgreSQL làm kho dữ liệu dùng chung cho cả Marketing và Sale.
 * **Tầng 3 - Lõi phân tích AI:**
-  * Supervised Learning thực hiện Chấm điểm tiềm năng (Lead Scoring).
-  * LLM (Generative AI) tự động sinh kịch bản tư vấn theo ngữ cảnh cá nhân hóa.
-  * Kỹ thuật RAG khóa tri thức nội bộ chống ảo giác.
-* **Tầng 4 - Tác nghiệp người dùng:** Giao diện trợ lý ảo (Copilot) cho nhân viên Sale và Dashboard điều hành thời gian thực (Power BI) cho Ban Giám đốc.
+  * Supervised Learning thực hiện Chấm điểm tiềm năng (**Lead Scoring**: Hot / Warm / Cold) và gắn nguồn chiến dịch quảng cáo tạo ra Lead đó.
+  * LLM (Generative AI) tự động sinh kịch bản tư vấn Sale 1-1 và chuỗi nội dung nuôi dưỡng Marketing theo ngữ cảnh cá nhân hóa.
+  * Kỹ thuật RAG khóa tri thức nội bộ chống ảo giác và trả về lý do chấm điểm (giải quyết bài toán "Black Box" của AI).
+* **Tầng 4 - Tác nghiệp Sale, Tự động hóa Marketing & Báo cáo ngược (Closed-Loop):**
+  * **Cho đội Sale (AI Copilot):** Tự động tóm tắt nhu cầu khách và gợi ý 3 phương án phản hồi trong 10 giây; ưu tiên đẩy Hot Lead xử lý ngay.
+  * **Cho đội Marketing (Marketing Automation & Ad Optimization):** Tự động đưa 80% khách Warm/Cold vào kịch bản Zalo/Email nuôi dưỡng (ngày 2, ngày 5, ngày 10). Đồng thời **báo cáo ngược (Closed-loop Reporting)** cho Marketing biết chiến dịch quảng cáo nào ra khách chốt được đơn thật để dồn ngân sách, cắt bỏ chiến dịch chỉ ra số rác.
+  * **Cho Ban Giám đốc:** Dashboard thời gian thực (Power BI) theo dõi phễu chuyển đổi từ lúc chạy quảng cáo đến lúc thu tiền.
 
 ---
 
@@ -56,17 +64,18 @@
 
 ## 6. KẾ HOẠCH TRUYỀN THÔNG, ĐÀO TẠO & CƠ CHẾ PHẢN HỒI (BÀI 7)
 * **Chiến lược truyền thông theo đối tượng (Thông điệp WIIFM):**
-  * *Ban Giám đốc (CEO/CCO):* Tối ưu hóa dòng tiền, triệt tiêu 20% lãng phí ngân sách Marketing, bảo toàn tài sản dữ liệu.
-  * *Nhân viên Sale:* "AI không cướp việc của bạn, AI là trợ lý cá nhân giúp bạn chốt đơn nhanh gấp đôi và tăng thu nhập."
-* **Đào tạo Micro-training:** 3 buổi ngắn (45 phút/buổi) ngay đầu giờ làm việc.
-* **Mô hình Digital Champions:** Chọn 01 nhân viên Sale giỏi nhất làm hạt nhân lan tỏa văn hóa số.
-* **Cơ chế phản hồi đa chiều (Closing the Loop trong 24h):** Kênh chính thức (khảo sát ẩn danh), Kênh không chính thức (chat 1-1), Kênh dữ liệu (đo tỷ lệ Sale chấp nhận kịch bản AI - Acceptance Rate). Tinh chỉnh Prompt ngay trong 24h.
+  * *Ban Giám đốc (CEO/CCO):* Tối ưu hóa dòng tiền, triệt tiêu lãng phí ngân sách quảng cáo, bảo toàn tài sản dữ liệu khách hàng.
+  * *Đội ngũ Marketing:* "AI giúp bạn biết chính xác chiến dịch nào ra doanh thu thật và tự động chăm sóc lại 80% khách chưa mua, chấm dứt tình trạng đổ lỗi qua lại với Sale."
+  * *Đội ngũ Sale:* "AI không cướp việc của bạn, AI là trợ lý cá nhân giúp bạn chốt đơn nhanh gấp đôi và tăng thu nhập."
+* **Đào tạo Micro-training:** 3 buổi ngắn (45 phút/buổi) ngay đầu giờ làm việc cho cả Sale và Marketing (cách đọc báo cáo chất lượng Lead, cách dùng Prompt sinh nội dung).
+* **Mô hình Digital Champions:** Chọn 01 nhân sự Sale và 01 nhân sự Marketing có uy tín làm hạt nhân lan tỏa văn hóa số.
+* **Cơ chế phản hồi đa chiều (Closing the Loop trong 24h):** Kênh chính thức (khảo sát ẩn danh), Kênh không chính thức (chat 1-1), Kênh dữ liệu (đo tỷ lệ Sale chấp nhận kịch bản AI - Acceptance Rate và tỷ lệ mở/phản hồi chuỗi Marketing Automation). Tinh chỉnh Prompt ngay trong 24h.
 
 ---
 
 ## 7. QUẢN TRỊ RỦI RO & BẢO MẬT ZERO TRUST
 * **Bảo mật dữ liệu:** Áp dụng mô hình Zero Trust, phân quyền IAM, Ẩn danh hóa thông tin cá nhân (Data Masking) trước khi gọi AI API.
-* **Chống ảo giác (AI Hallucination):** Giới hạn tri thức AI bằng kỹ thuật RAG trong phạm vi bảng giá và chính sách nội bộ.
+* **Chống ảo giác & Hộp đen ("Black Box" - Bài 9):** Giới hạn tri thức AI bằng kỹ thuật RAG trong phạm vi bảng giá và chính sách nội bộ; đồng thời bắt buộc AI hiển thị **lý do giải thích** bên cạnh điểm Lead Score để đội Sale/Marketing kiểm chứng minh bạch.
 * **Tránh quá tải tổ chức (Transformation Overload):** Triển khai từng bước nhỏ (Start Small).
 * **Tránh khóa nhà cung cấp (Vendor Lock-in):** Kiến trúc API mở cho phép linh hoạt đổi giữa OpenAI, Gemini, Meta Llama.
 

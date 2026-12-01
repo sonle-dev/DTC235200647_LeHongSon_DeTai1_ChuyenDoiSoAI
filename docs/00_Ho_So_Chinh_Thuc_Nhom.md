@@ -8,6 +8,7 @@
 
 * **TT:** 1
 * **Tên chủ đề:** Nghiên cứu giải pháp triển khai Trí tuệ Nhân tạo (AI) thúc đẩy chuyển đổi số doanh nghiệp
+* **Phạm vi trọng tâm:** **Tập trung 100% vào tối ưu hóa hoạt động Sale & Marketing** (khai thác dữ liệu khách hàng nội bộ, tự động phân loại Lead, sinh kịch bản chăm sóc Sale 1-1 và chuỗi Marketing Automation nuôi dưỡng khách hàng).
 * **Người đề xuất:** Lê Hồng Sơn
 * **Link báo cáo trên Sheet DSSV:** `Nghiên cứu giải pháp triển khai Trí tuệ Nhân tạo (AI) thúc đẩy chuyển đổi số doanh nghiệp` (đã gắn hyperlink)
 
