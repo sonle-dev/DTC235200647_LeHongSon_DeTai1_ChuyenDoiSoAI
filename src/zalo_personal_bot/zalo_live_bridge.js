@@ -42,6 +42,34 @@ async function startBridge() {
   console.log("[2/3] Đăng nhập Zalo thành công! Hỗ trợ cả chat 1-1 và Nhóm Zalo (gõ #ai hoặc #stop để bật/tắt).");
 
   const groupNameCache = new Map();
+  let filterMode = "TAGGED_ONLY";
+  const taggedIds = new Set();
+
+  async function syncFilterAndTags() {
+    try {
+      const [stResp, tgResp] = await Promise.all([
+        fetch(`${baseApiUrl}/api/settings`),
+        fetch(`${baseApiUrl}/api/tags`),
+      ]);
+      if (stResp.ok) {
+        const stData = await stResp.json();
+        filterMode = (stData?.settings?.zalo_personal_filter_mode || "SMART_INTENT").toUpperCase();
+      }
+      if (tgResp.ok) {
+        const tgData = await tgResp.json();
+        taggedIds.clear();
+        for (const t of tgData?.tags || []) {
+          if (t.enabled) {
+            if (t.zalo_id) taggedIds.add(String(t.zalo_id).trim().toLowerCase());
+            if (t.display_name) taggedIds.add(String(t.display_name).trim().toLowerCase());
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  await syncFilterAndTags();
+  setInterval(syncFilterAndTags, 4000);
+
   async function resolveGroupName(groupId) {
     if (groupNameCache.has(groupId)) return groupNameCache.get(groupId);
     try {
@@ -88,12 +116,21 @@ async function startBridge() {
             body: JSON.stringify({ zalo_id: threadId, display_name: targetName, tag_label: isGroup ? "NHOM_ZALO_AI" : "KHACH_HANG_AI", enabled: enableFlag }),
           });
           if (enableFlag) {
+            taggedIds.add(threadId.toLowerCase());
+            if (targetName) taggedIds.add(targetName.toLowerCase());
             console.log(`\n[ĐÃ GẮN NHÃN AI] ${isGroup ? "Nhóm" : "Tài khoản"} ${targetName} (${threadId}) -> Mọi thành viên nhắn vào sẽ được AI tự trả lời!`);
           } else {
+            taggedIds.delete(threadId.toLowerCase());
+            if (targetName) taggedIds.delete(targetName.toLowerCase());
             console.log(`\n[ĐÃ GỠ NHÃN AI] ${isGroup ? "Nhóm" : "Tài khoản"} ${targetName} (${threadId}) -> AI đã tắt hỗ trợ.`);
           }
           try { await api.undo(message); } catch (_) {}
         }
+        return;
+      }
+
+      // Ở chế độ TAGGED_ONLY: bỏ qua im lặng ngay tại nguồn mọi nhóm/nick chưa gắn nhãn #ai (không spam log)
+      if (filterMode === "TAGGED_ONLY" && !taggedIds.has(threadId.toLowerCase())) {
         return;
       }
 
@@ -105,8 +142,6 @@ async function startBridge() {
           if (prof) senderName = prof.displayName || prof.zaloName || senderName;
         } catch (_) {}
       }
-
-      console.log(`\n[ZALO INBOUND${isGroup ? ` • NHÓM: ${groupName}` : ""}] Từ ${senderName} (${threadId}): "${content}"`);
 
       const resp = await fetch(webhookUrl, {
         method: "POST",
@@ -128,10 +163,10 @@ async function startBridge() {
 
       const data = await resp.json();
       if (data.skipped) {
-        console.log(`-> [BỎ QUA] Lý do: ${data.reason} (Chưa gắn nhãn AI / không khớp bộ lọc)`);
         return;
       }
 
+      console.log(`\n[ZALO INBOUND${isGroup ? ` • NHÓM: ${groupName}` : ""}] Từ ${senderName} (${threadId}): "${content}"`);
       console.log(`-> AI Lead Score: ${data.scoring?.tier} (${data.scoring?.score}/100) | Mã: ${data.lead_id}`);
 
       if (data.auto_reply_enabled && data.reply_text) {
