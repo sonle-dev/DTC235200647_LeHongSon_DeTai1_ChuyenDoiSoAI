@@ -555,7 +555,13 @@ def api_list_kb() -> dict[str, Any]:
 
 @app.post("/api/kb")
 def api_create_kb(req: KbCreateRequest) -> dict[str, Any]:
-    item = add_kb_item(req.title, req.category, req.content, req.price_vnd)
+    title = req.title.strip()
+    content = req.content.strip()
+    if not title or not content:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập đầy đủ Tên sản phẩm/chính sách và Nội dung chi tiết.")
+    if req.price_vnd < 0 or req.price_vnd > 1_000_000_000_000:
+        raise HTTPException(status_code=400, detail="Giá bán phải từ 0 đến tối đa 1.000 tỷ VNĐ.")
+    item = add_kb_item(title, req.category, content, req.price_vnd)
     return {"item": item}
 
 

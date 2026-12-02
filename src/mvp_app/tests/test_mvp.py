@@ -53,7 +53,9 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert w.status_code == 200
         assert "/webhooks/website" in w.text
 
-        # 2. Thêm tri thức RAG mới
+        # 2. Thêm tri thức RAG mới + kiểm tra chặn dữ liệu lỗi/tràn số
+        assert client.post("/api/kb", json={"title": "", "content": "abc", "price_vnd": 0}).status_code == 400
+        assert client.post("/api/kb", json={"title": "Test", "content": "abc", "price_vnd": 10**27}).status_code == 400
         r_kb = client.post("/api/kb", json={
             "title": "Gói AI Enterprise",
             "category": "Bảng giá",

@@ -590,17 +590,34 @@
   }
 
   async function addKb() {
-    await fetch("/api/kb", {
+    const title = document.getElementById("kb-title").value.trim();
+    const content = document.getElementById("kb-content").value.trim();
+    const priceVal = Number(document.getElementById("kb-price").value || 0);
+    if (!title || !content) {
+      alert("Vui lòng nhập đầy đủ Tên sản phẩm/chính sách và Nội dung chi tiết!");
+      return;
+    }
+    if (!Number.isFinite(priceVal) || priceVal < 0 || priceVal > 1000000000000) {
+      alert("Giá bán không hợp lệ (chỉ nhập từ 0 đến tối đa 1.000 tỷ VNĐ)!");
+      return;
+    }
+    const res = await fetch("/api/kb", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        title: document.getElementById("kb-title").value,
+        title,
         category: document.getElementById("kb-cat").value,
-        price_vnd: Number(document.getElementById("kb-price").value) || 0,
-        content: document.getElementById("kb-content").value,
+        price_vnd: Math.round(priceVal),
+        content,
       }),
     });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert("Không thể thêm vào Kho Tri Thức: " + (err.detail || res.statusText));
+      return;
+    }
     document.getElementById("kb-title").value = "";
+    document.getElementById("kb-price").value = "0";
     document.getElementById("kb-content").value = "";
     await loadAll();
   }
