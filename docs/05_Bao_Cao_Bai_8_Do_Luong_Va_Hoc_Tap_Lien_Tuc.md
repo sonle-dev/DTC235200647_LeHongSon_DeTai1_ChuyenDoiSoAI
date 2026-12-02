@@ -1,67 +1,61 @@
-# BÁO CÁO CHUYÊN ĐỀ BÀI 8: ĐO LƯỜNG HIỆU QUẢ VÀ HỌC TẬP LIÊN TỤC TRONG CHUYỂN ĐỔI SỐ
+# BÁO CÁO TRÌNH BAN GIÁM ĐỐC (CHUYÊN ĐỀ BÀI 8): ĐO LƯỜNG HIỆU QUẢ ĐẦU TƯ & DUY TRÌ NĂNG SUẤT ĐỘI NGŨ
 
-* **Học phần:** Chuyển đổi số – Khoa CNTT, Trường ĐH CNTT & Truyền thông (ICTU)
-* **Đề tài nhóm:** Nghiên cứu giải pháp triển khai Trí tuệ Nhân tạo (AI) thúc đẩy chuyển đổi số doanh nghiệp *(Trọng tâm: Tối ưu hóa Sale & Marketing cho SME)*
-* **Nhóm thực hiện (7 thành viên – Lớp CNTT K22B):**
-  * **Leader:** Lê Hồng Sơn (`DTC235200647`)
-  * **Thư ký:** Lưu Thị Khánh Ly (`DTC235200483`)
-  * **Uỷ viên:** Vũ Gia Bảo Anh (`DTC235200043`), Đoàn Thị Lệ Duyên (`DTC235200144`), Sầm Duy Khánh (`DTC235200401`), Ngô Thị Sinh (`DTC235200645`), Nguyễn Thanh Tùng (`DTC235200811`)
-* **Giảng viên hướng dẫn:** TS. Nguyễn Hải Minh – ThS. Mai Văn Hoàn
+* **Kính gửi:** Ban Giám đốc Doanh nghiệp / Hội đồng Thẩm định Dự án (GVHD: TS. Nguyễn Hải Minh – ThS. Mai Văn Hoàn)
+* **Đơn vị đề xuất:** Nhóm Dự án Chuyển đổi số Sale & Marketing (7 thành viên – Lớp CNTT K22B)
+* **Đại diện trình bày (Leader):** Lê Hồng Sơn (`DTC235200647`)
+* **Thành viên cùng thực hiện:** Lưu Thị Khánh Ly (Thư ký - `DTC235200483`), Vũ Gia Bảo Anh (`DTC235200043`), Đoàn Thị Lệ Duyên (`DTC235200144`), Sầm Duy Khánh (`DTC235200401`), Ngô Thị Sinh (`DTC235200645`), Nguyễn Thanh Tùng (`DTC235200811`)
 
 ---
 
-## 1. HỆ THỐNG CHỈ SỐ ĐO LƯỜNG HIỆU QUẢ CHUYỂN ĐỔI SỐ (KPIS CHUẨN SMART)
+## TÓM TẮT ĐIỀU HÀNH (DÀNH CHO SẾP ĐỌC TRONG 30 GIÂY)
 
-### 1.1. Bộ 5 nhóm KPIs áp dụng cho Dự án AI Sale & Marketing
-Mọi chỉ số trong dự án đều tuân thủ tiêu chí **SMART** (*Specific – Measurable – Achievable – Relevant – Time-bound*) và được đo lường trực tiếp trên bảng điều khiển hệ thống (`http://127.0.0.1:8000` + Power BI):
-
-| Nhóm KPI (Theo Bài 8.1) | Tên chỉ số cụ thể | Hiện trạng (Trước AI) | Mục tiêu SMART (Sau 30 ngày AI) | Tần suất & Người chịu trách nhiệm |
-| :--- | :--- | :---: | :---: | :--- |
-| **1. Trải nghiệm Khách hàng (CX)** | - Thời gian phản hồi đầu tiên (FRT)<br>- Chỉ số hài lòng khách hàng (CSAT)<br>- Tỷ lệ chuyển đổi đơn hàng (CR) | 65–70 phút<br>3.4 / 5.0<br>5.0% | **< 2 phút (24/7)**<br>**$\ge$ 4.5 / 5.0**<br>**8.0% – 9.0%** | Hàng ngày / Hàng tuần<br>*(Uỷ viên UX/UI & BA)* |
-| **2. Hiệu quả Vận hành** | - Tỷ lệ sót khách (Lead Drop Rate)<br>- Thời gian Sale làm báo cáo tay<br>- Chi phí thu hút 1 đơn (CAC) | 20% – 25%<br>45–60 phút/ngày<br>2.000.000đ/đơn | **0%**<br>**0 phút (Tự động)**<br>**~1.110.000đ/đơn (-44%)** | Hàng tuần<br>*(Leader & Data Engineer)* |
-| **3. Năng lực Số (Digital Capability)** | - Tỷ lệ Sale duyệt kịch bản AI (*Acceptance Rate*)<br>- Tỷ lệ dữ liệu Lead sạch chuẩn hóa (ETL)<br>- Thời gian chạy tự động chuỗi Marketing Drip | 0% (Chưa có)<br>Rời rạc trên Excel<br>Gửi thủ công | **$\ge$ 70%**<br>**100% (Khử trùng & Masking)**<br>**100% tự động mỗi 30s** | Thời gian thực trên SQLite<br>*(AI & Cloud Engineer)* |
-| **4. Văn hóa & Con người** | - Tỷ lệ Sale/Marketing tham gia đào tạo số<br>- Số phản hồi đóng góp cải tiến Prompt<br>- Mức độ sẵn sàng dùng AI Copilot | Ngại công cụ mới<br>Không có kênh góp ý<br>Phản ứng thụ động | **100% (3/3 buổi 45p)**<br>**$\ge$ 2 góp ý/tuần**<br>**$\ge$ 85% hài lòng** | Hàng tuần (Town Hall)<br>*(Leader & Thư ký)* |
-| **5. Tài chính (Financial)** | - Doanh thu tăng thêm (trên 40tr Ads)<br>- Lợi nhuận ròng tăng thêm<br>- Tỷ suất hoàn vốn (ROI) & CLV | 100.000.000đ<br>0đ (Mức cơ sở)<br>Chưa đo CLV | **180.000.000đ (+80tr)**<br>**+75.000.000đ/tháng**<br>**ROI 1.500% (Hoàn vốn tháng 1)** | Hàng tháng<br>*(Leader Lê Hồng Sơn)* |
-
-### 1.2. Thách thức khi đo lường & Cách dự án giải quyết
-1. **Khó khăn thu thập dữ liệu sạch:** Giải quyết bằng đường ống **ETL** tự động thu Lead qua Webhooks, khử trùng SĐT và chuẩn hóa vào SQLite (`leads`, `messages`).
-2. **Thiếu công cụ phân tích:** Tự xây dựng Dashboard trực quan hiển thị **Báo cáo ngược Marketing (Closed-Loop)** và tính năng xuất báo cáo Excel `.xlsx` 1 chạm.
-3. **Quy đổi giá trị phi tài chính thành tài chính:** Quy đổi tốc độ phản hồi nhanh (từ 65 phút xuống < 2 phút) thành số đơn hàng giữ lại được (+16 đơn/tháng = +80 triệu doanh thu) dựa trên nghiên cứu Harvard Business Review.
-4. **Kháng cự chia sẻ dữ liệu giữa Marketing và Sale:** Thống nhất một kho dữ liệu duy nhất (*Single Source of Truth*) giúp Marketing biết kênh nào ra đơn thật và Sale có sẵn ngữ cảnh khách hàng.
+Thưa Sếp, một hệ thống công nghệ dù hiện đại đến đâu mà **không đo được tiền thu về, nhân viên không chịu dùng và không biết lúc nào nên dừng cắt lỗ** thì đều là lãng phí ngân sách. Bản báo cáo này trình bày cách chúng em **kiểm soát từng đồng chi phí công nghệ**, **giữ lửa cho nhân viên sử dụng đều đặn** và **đưa ra quy tắc Mở rộng hoặc Cắt lỗ rõ ràng** dựa trên số liệu kinh doanh thực tế.
 
 ---
 
-## 2. TIẾP TỤC TRUYỀN THÔNG VÀ VẬN ĐỘNG CHUYỂN ĐỔI SỐ (BÀI 8.2)
+## 1. BẢNG ĐO LƯỜNG HIỆU QUẢ ĐẦU TƯ (SẾP NHÌN VÀO ĐỂ CHẤM ĐIỂM DỰ ÁN)
 
-Để tránh hội chứng **"Chuyển đổi nửa vời" (*Transformation Fatigue*)** sau tuần đầu hưng phấn:
-* **Duy trì tần suất nhất quán:** Bản tin KPI nội bộ hàng tuần công bố công khai số giờ làm việc AI đã tiết kiệm giúp đội Sale và Marketing.
-* **Kể chuyện thành công (*Success Stories*):** Phỏng vấn ngắn *Digital Champion* (nhân viên Sale dùng AI chốt đơn tăng nhanh nhất trong 2 tuần Pilot) và chia sẻ video 2 phút lên nhóm nội bộ.
-* **Minh bạch tiến độ & Vận động liên tục:**
-  * *Lãnh đạo cấp cao (CEO/CCO):* Tham gia trực tiếp Town Hall hàng tháng, khen thưởng bằng KPI tài chính thực tế.
-  * *Quản lý cấp trung (Trưởng phòng Sale/Marketing):* Đóng vai trò cầu nối lắng nghe khó khăn hằng ngày.
-  * *Đóng vòng lặp phản hồi (Closing the Loop):* Thông báo công khai những điểm Prompt AI đã được đội kỹ thuật sửa theo đúng góp ý của nhân viên trong vòng 24 giờ.
+Thay vì báo cáo cảm tính kiểu *"dự án chạy rất mượt"*, chúng em cam kết báo cáo cho Ban Giám đốc theo **5 nhóm thước đo kinh doanh thực tế** (chuẩn SMART):
 
----
+| Thước đo Ban Giám đốc quan tâm | Trước khi có hệ thống AI | Cam kết sau 30 ngày chạy AI | Giá trị kinh doanh mang lại cho Công ty |
+| :--- | :---: | :---: | :--- |
+| **1. Tốc độ tiếp khách & Chốt đơn** *(CX)* | Chờ trả lời: 65–70 phút<br>Tỷ lệ chốt: 5.0% | **Dưới 2 phút (24/7)**<br>**8.0% – 9.0%** | Không mất khách nóng vào tay đối thủ vì trả lời chậm. |
+| **2. Chống thất thoát & Giảm chi phí** *(Vận hành)* | Rơi rụng: 20%–25% khách<br>Giá 1 đơn: 2.000.000đ | **0% bỏ sót khách**<br>**~1.110.000đ/đơn (-44%)** | Cứu lại toàn bộ tiền quảng cáo bị ném qua cửa sổ. |
+| **3. Mức độ nhân viên chịu dùng thật** *(Năng lực số)* | 0% (Làm tay trên Excel)<br>45–60p viết báo cáo/ngày | **$\ge$ 70% Sale duyệt dùng AI**<br>**0 phút báo cáo tay** | Giải phóng thời gian để Sale tập trung gọi điện chốt tiền. |
+| **4. Sự hưởng ứng của đội ngũ** *(Con người)* | Ngại học phần mềm mới | **100% học qua thực chiến**<br>**$\ge$ 85% nhân sự hài lòng** | Giảm tỷ lệ nhân viên Sale nghỉ việc, giữ ổn định đội ngũ. |
+| **5. Tiền lời thực tế thu về** *(Tài chính)* | Doanh thu: 100 triệu/tháng<br>(Trên 40 triệu tiền Ads) | **180 triệu/tháng (+80 triệu)**<br>**Lãi ròng thêm: +75 triệu** | Chi phí hệ thống 5 triệu/tháng $\rightarrow$ **ROI 1.500%, hoàn vốn ngay tháng 1.** |
 
-## 3. TẠO ĐỘNG LỰC HỌC TẬP LIÊN TỤC CHO NHÂN SỰ (BÀI 8.3)
-
-Công nghệ AI thay đổi theo từng tháng, do đó nhóm thiết kế 5 cơ chế thúc đẩy văn hóa học tập liên tục:
-1. **Nền tảng học tập tập trung (Wiki & Knowledge Base):** Kho video hướng dẫn ngắn 3 phút (*Microlearning*) theo từng tác vụ (cách đọc Lead Score, cách gắn nhãn `#ai` / `#stop` trên Zalo, cách cập nhật bảng giá RAG).
-2. **Chương trình Upskilling & Reskilling:**
-   * *Đội Sale & Marketing:* Đào tạo kỹ năng viết câu lệnh (**Prompt Engineering**) và đọc biểu đồ phân tích phễu khách hàng.
-   * *Đội Kỹ thuật IT:* Nâng cao kỹ năng tích hợp LLM API, RAG, WebSocket và bảo mật Zero Trust.
-3. **Học qua thực tế (*Learning by Doing*):** Cho nhân viên trực tiếp tham gia chạy thử nghiệm **Pilot 2 tuần** và thi đua tối ưu kịch bản chăm sóc khách Warm/Cold.
-4. **Môi trường hỗ trợ học tập:** Áp dụng cơ chế **`Learning Hour`** (dành 45 phút sáng thứ 6 hàng tuần để thực hành công cụ AI mới) và cơ chế ghép cặp **`Mentoring`** (nhân sự rành công nghệ kèm nhân sự lớn tuổi).
-5. **Ghi nhận & Khen thưởng:** Gắn mức độ làm chủ công cụ AI và tỷ lệ áp dụng kịch bản vào đánh giá thưởng KPI hàng quý.
+### Cách xử lý 4 "điểm mù" khiến doanh nghiệp hay đo sai:
+* **Sợ số liệu rác/ảo:** Hệ thống tự động gom khách từ Facebook, Zalo, Web về một sổ cái chung, lọc trùng số điện thoại nên Sếp nhìn là ra con số thật.
+* **Sợ tốn tiền mua thêm phần mềm báo cáo:** Đã tích hợp sẵn bảng điều khiển trực quan và nút **Xuất báo cáo Excel (.xlsx)** gửi Sếp xem ngay cuối tuần.
+* **Sợ Marketing và Sale đổ lỗi cho nhau:** Dùng chung một bảng số liệu duy nhất: Marketing biết rõ quảng cáo nào ra đơn thật; Sale biết rõ nguồn khách đến từ đâu.
 
 ---
 
-## 4. QUẢN LÝ VÒNG ĐỜI SÁNG KIẾN: MỞ RỘNG – ĐIỀU CHỈNH – TẠM DỪNG (BÀI 8.4)
+## 2. GIỮ NHỊP VẬN HÀNH: TRÁNH TÌNH TRẠNG "ĐẦU VOI ĐUÔI CHUỘT"
 
-Mọi quyết định vận hành sau giai đoạn thử nghiệm Pilot đều dựa hoàn toàn vào dữ liệu KPI cứng:
+Nhiều công ty mua phần mềm về được 2 tuần đầu rầm rộ rồi nhân viên bỏ xó (*Transformation Fatigue*). Để giữ hệ thống chạy bền, chúng em thực hiện 3 việc:
+1. **Báo cáo thắng lợi bằng tiền thật mỗi tuần:** Công khai ngay trên nhóm công ty những nhân viên Sale nhờ trợ lý AI mà chốt thêm được đơn và nhận thêm hoa hồng (*Success Stories*).
+2. **Trưởng phòng làm cầu nối, Giám đốc truyền lửa:** Sếp chỉ cần xuất hiện 10 phút trong buổi họp tổng kết tháng để khen thưởng người làm tốt; Trưởng phòng Sale/Marketing trực tiếp theo sát nhắc nhở hằng ngày.
+3. **Sửa ngay cái nhân viên chê trong 24 giờ (*Closing the Loop*):** Nhân viên thấy câu văn AI viết chưa khéo chỉ cần bấm nút **"Báo sửa"** $\rightarrow$ Đội kỹ thuật chỉnh lại ngay trong 24 giờ và báo lại cho nhân viên biết để họ tin tưởng dùng tiếp.
 
-| Quyết định chiến lược | Dấu hiệu nhận biết từ số liệu thực tế | Hành động triển khai của Nhóm quản trị |
+---
+
+## 3. ĐÀO TẠO NHÂN VIÊN MÀ KHÔNG LÀM GIÁN ĐOẠN DOANH SỐ
+
+Nhân viên Sale rất ngại đi học lý thuyết dài dòng vì sợ mất giờ gọi khách. Do đó, phương án đào tạo được thiết kế gọn tối đa:
+* **Học ngay lúc cần (*Microlearning 3 phút*):** Không phát giáo trình dày cộp. Chỉ quay sẵn các video ngắn 3 phút hướng dẫn đúng 1 thao tác (cách bấm duyệt tin nhắn AI, cách gõ `#ai` trên Zalo để kích hoạt trợ lý, cách cập nhật giá mới).
+* **45 phút sáng thứ 6 hàng tuần (*Learning Hour*):** Dành đúng 45 phút đầu giờ sáng thứ 6 (lúc khách ít nhắn) để đội Sale & Marketing chia sẻ câu lệnh AI hay nhất giúp chốt đơn tuần qua.
+* **Kèm cặp 1-1 (*Mentoring*) & Thưởng KPI:** Ghép bạn trẻ rành công nghệ kèm nhân sự lớn tuổi; đưa mức độ sử dụng hệ thống vào tiêu chí thưởng nóng cuối tháng.
+
+---
+
+## 4. CƠ CHẾ KIỂM SOÁT VỐN CHO SẾP: KHI NÀO MỞ RỘNG – SỬA – CẮT LỖ?
+
+Nguyên tắc làm việc với Ban Giám đốc là **không xin tiền đầu tư mù quáng**, mọi quyết định đi tiếp hay dừng lại sau giai đoạn thử nghiệm (Pilot) đều dựa vào ngưỡng tiền và số liệu:
+
+| Quyết định trình Sếp | Dấu hiệu từ số liệu kinh doanh | Hành động dứt khoát |
 | :--- | :--- | :--- |
-| **MỞ RỘNG (SCALE)** | • FRT đạt **< 2 phút** và Lead Drop = **0%** trong 2 tuần liên tiếp.<br>• Tỷ lệ Sale duyệt kịch bản AI (*Acceptance Rate*) **$\ge$ 70%**.<br>• Tỷ lệ chốt đơn (CR) tăng từ 5% lên **$\ge$ 7%**. | • Mở rộng theo từng giai đoạn (*Phased Rollout*) từ 1 nhóm Pilot (3–5 người) sang 100% phòng Sale & Marketing.<br>• Nâng cấp gói hạ tầng PaaS và mở rộng kênh TikTok/Facebook Ads. |
-| **ĐIỀU CHỈNH (PIVOT / ADJUST)** | • Tỷ lệ Sale từ chối/sửa kịch bản AI **> 40%** (*Acceptance Rate* < 60%).<br>• Độ chính xác phân loại Lead Score đạt **< 70%**.<br>• Khách hàng phàn nàn câu trả lời AI còn máy móc. | • Tạm dừng mở rộng quy mô, giữ nguyên nhóm Pilot.<br>• Đội AI & Prompt tinh chỉnh lại System Prompt, cập nhật lại bảng từ khóa Lead Scoring và bổ sung dữ liệu vào kho RAG trong 24–48 giờ. |
-| **TẠM DỪNG (PAUSE / TERMINATE)** | • Sau 45 ngày thử nghiệm, tỷ lệ chốt đơn không tăng so với nhóm đối chứng thủ công.<br>• Chi phí Token API vượt quá **30%** lợi nhuận tăng thêm.<br>• Rủi ro rò rỉ dữ liệu hoặc vi phạm chính sách nền tảng không khắc phục được. | • Rút lui có kiểm soát để cắt lỗ kịp thời.<br>• Tổ chức họp đúc kết bài học (*Post-mortem*), truyền thông minh bạch với toàn công ty lý do tạm dừng và chuyển sang phương án Bán tự động (*AI Copilot* chỉ gợi ý nháp). |
+| **1. ĐẦU TƯ MỞ RỘNG (SCALE)** | • Khách được trả lời **< 2 phút**, không sót khách.<br>• Tỷ lệ Sale duyệt dùng kịch bản AI đạt **$\ge$ 70%**.<br>• Tỷ lệ chốt đơn tăng từ 5% lên **$\ge$ 7%**. | Cho phép mở rộng từ nhóm thử nghiệm (3–5 người) ra **100% phòng Sale & Marketing**, tăng ngân sách quảng cáo vào các kênh đang ra đơn thật. |
+| **2. TẠM GIỮ ĐỂ SỬA (PIVOT)** | • Nhân viên sửa hoặc bỏ qua quá **40%** tin nhắn AI gợi ý.<br>• Độ chính xác phân loại khách nóng/lạnh dưới **70%**. | Tạm hoãn mở rộng; giữ nguyên quy mô nhỏ, rà soát lại cách AI trả lời và bảng giá nội bộ trong 24–48 giờ cho đến khi mượt mới mở tiếp. |
+| **3. DỪNG CẮT LỖ (TERMINATE)** | • Sau **45 ngày**, tỷ lệ chốt đơn không tăng hơn làm tay.<br>• Chi phí vận hành AI ăn lẹm quá **30%** tiền lãi mang thêm. | **Cắt lỗ ngay lập tức**, không đốt thêm ngân sách; rút kinh nghiệm và chuyển hệ thống về chế độ chỉ gợi ý nháp miễn phí để bảo toàn vốn cho công ty. |
