@@ -62,6 +62,10 @@ def score_lead(need: str, channel: str, delay_minutes: float = 0) -> dict[str, A
         ("chuyển đổi số", 10, "Đúng từ khóa trọng tâm giải pháp (+10)"),
         ("sản phẩm", 10, "Hỏi thông tin sản phẩm (+10)"),
         ("dịch vụ", 10, "Hỏi thông tin dịch vụ (+10)"),
+        ("đăng ký", 25, "Muốn đăng ký sử dụng dịch vụ (+25)"),
+        ("tính năng", 15, "Tìm hiểu chi tiết tính năng (+15)"),
+        ("dùng thử", 20, "Muốn trải nghiệm dùng thử (+20)"),
+        ("gói", 12, "Hỏi thông tin gói dịch vụ (+12)"),
         ("mua", 15, "Có ý định mua hàng rõ rệt (+15)"),
     ]
     warm_intent = [
@@ -150,7 +154,7 @@ def retrieve_relevant_kb(query: str, kb_items: list[dict[str, Any]] | None) -> s
 
 
 def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str | None, str]:
-    """Gọi LLM thật (Gemini hoặc OpenAI-compatible). Trả về (text, provider_label)."""
+    """Gọi LLM thật (Gemini hoặc OpenAI-compatible). Trả về (text, provider_label_or_error)."""
     cfg = settings or {}
     provider = (cfg.get("ai_provider") or "gemini").lower()
     model = (cfg.get("ai_model") or "gemini-2.0-flash").strip()
@@ -158,6 +162,7 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
     gemini_key = (cfg.get("gemini_api_key") or os.getenv("GEMINI_API_KEY") or "").strip()
     openai_key = (cfg.get("openai_api_key") or os.getenv("OPENAI_API_KEY") or "").strip()
     openai_base = (cfg.get("openai_base_url") or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+    last_err = ""
 
     if provider == "gemini" and gemini_key:
         if gemini_key.startswith("AQ."):
@@ -185,6 +190,7 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
                         if txt:
                             return txt, f"Google Gemini Express API ({m} • LIVE RAG)"
                 except Exception as err:
+                    last_err = str(err)
                     print(f"[LLM GEMINI EXPRESS ERROR ({m})] {err}")
         else:
             # Standard Google AI Studio API Key (AIza...)
@@ -209,6 +215,7 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
                     if txt:
                         return txt, f"Google Gemini API ({model} • LIVE RAG)"
             except Exception as err:
+                last_err = str(err)
                 print(f"[LLM GEMINI ERROR] {err}")
 
     if openai_key:
@@ -232,9 +239,12 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
                 if txt:
                     return txt, f"OpenAI-Compatible API ({use_model} • LIVE RAG)"
         except Exception as err:
+            last_err = str(err)
             print(f"[LLM OPENAI ERROR] {err}")
 
-    return None, "AI Rule & RAG Engine (Chế độ Offline Dự phòng)"
+    if last_err:
+        return None, f"Offline Fallback (Lỗi LLM: {last_err})"
+    return None, "AI Rule & RAG Engine (Chưa có API Key - Chế độ Offline)"
 
 
 def generate_sale_and_marketing_scripts(
@@ -274,13 +284,41 @@ def generate_sale_and_marketing_scripts(
         sale_script = llm_reply
     else:
         need_lower = masked_need.lower()
+        best_item = None
+        if kb_items:
+            q_words = set(re.findall(r"\w+", need_lower))
+            best_score = -1
+            for item in kb_items:
+                blob = f"{item.get('title', '')} {item.get('category', '')} {item.get('content', '')}".lower()
+                overlap = len(q_words & set(re.findall(r"\w+", blob)))
+                if overlap > best_score:
+                    best_score = overlap
+                    best_item = item
+
         price_hint = "5.000.000 VNĐ/tháng"
         if kb_items:
             priced = [x for x in kb_items if x.get("price_vnd", 0) > 0]
-            if priced:
-                price_hint = f"{priced[0]['title']} ({priced[0]['price_vnd']:,} VNĐ)"
+            target = best_item if (best_item and best_item.get("price_vnd", 0) > 0) else (priced[0] if priced else None)
+            if target:
+                price_hint = f"{target['title']} ({target['price_vnd']:,} VNĐ)"
 
-        if tier == "HOT":
+        if any(k in need_lower for k in ("dùng thử", "trải nghiệm", "test")):
+            sale_script = (
+                f"Dạ em chào {customer_name}! Bên em hỗ trợ tặng 14 ngày dùng thử miễn phí kèm kỹ thuật viên nạp dữ liệu mẫu 1-1 qua {channel}. "
+                f"Anh/chị đang muốn dùng thử cho lĩnh vực hay quy mô mấy nhân sự để em kích hoạt tài khoản ngay ạ?"
+            )
+        elif any(k in need_lower for k in ("tính năng", "chức năng", "làm được gì", "công dụng")):
+            kb_note = f"{best_item['title']}: {best_item['content']}" if best_item else "đồng bộ đa kênh Web/Facebook/Zalo, chấm điểm Lead tự động và AI gợi ý kịch bản"
+            sale_script = (
+                f"Dạ em chào {customer_name}! Hệ thống bên em nổi bật với {kb_note}. "
+                f"Anh/chị muốn xem demo trực tiếp tính năng nào trước để em gửi chi tiết ạ?"
+            )
+        elif any(k in need_lower for k in ("đăng ký", "mua", "chốt", "kích hoạt", "triển khai")):
+            sale_script = (
+                f"Dạ em chào {customer_name}! Để đăng ký {price_hint}, anh/chị chỉ cần chọn gói phù hợp; bên em hỗ trợ chia 2 kỳ thanh toán 0% lãi suất và cam kết hoàn tiền 100% nếu không đạt KPI sau 30 ngày. "
+                f"Anh/chị cho em xin số lượng tài khoản cần dùng để em lên đơn kích hoạt ngay nhé ạ!"
+            )
+        elif tier == "HOT":
             if any(k in need_lower for k in ("team", "nhân sự", "doanh nghiệp", "công ty")):
                 sale_script = (
                     f"Dạ em chào {customer_name}! Em đã tiếp nhận nhu cầu triển khai cho đội ngũ bên mình qua {channel}. "
@@ -299,9 +337,10 @@ def generate_sale_and_marketing_scripts(
                 f"Bên em có chính sách chia nhỏ thanh toán làm 2 kỳ linh hoạt (0% lãi suất) và tặng 14 ngày dùng thử miễn phí kèm hỗ trợ 1-1 ạ."
             )
         else:
+            kb_ref = f" ({best_item['title']})" if best_item else ""
             sale_script = (
-                f"Chào {customer_name}, hệ thống đã gửi bộ tài liệu hướng dẫn chuẩn hóa quy trình qua {channel}. "
-                f"Bạn có thể xem trước mục Case Study tối ưu chi phí Sale & Marketing bên trong nhé!"
+                f"Chào {customer_name}, bên em đã tiếp nhận thông tin{kb_ref} qua {channel}. "
+                f"Anh/chị đang quan tâm bảng giá, tính năng hay chính sách dùng thử để em tư vấn đúng trọng tâm ạ?"
             )
 
     if tier == "HOT":

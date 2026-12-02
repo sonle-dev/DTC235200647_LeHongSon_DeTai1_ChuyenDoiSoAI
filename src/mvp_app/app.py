@@ -625,6 +625,22 @@ def api_save_settings(req: SettingsUpdateRequest) -> dict[str, Any]:
     return api_get_settings()
 
 
+@app.post("/api/settings/test-ai")
+def api_test_ai_connection() -> dict[str, Any]:
+    """Kiểm tra trực tiếp xem Gemini/OpenAI API Key đã lưu có hoạt động thật không."""
+    try:
+        from .engine import _call_llm
+    except ImportError:
+        from engine import _call_llm  # type: ignore
+    cfg = get_settings()
+    txt, source = _call_llm("Trả lời đúng 1 câu ngắn gọn tiếng Việt: Kết nối AI thành công!", settings=cfg)
+    return {
+        "ok": txt is not None,
+        "source": source,
+        "sample_reply": txt or "",
+    }
+
+
 @app.post("/api/roi")
 def api_calc_roi(req: RoiRequest) -> dict[str, Any]:
     return compute_roi(**req.model_dump())

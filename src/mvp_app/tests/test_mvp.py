@@ -33,6 +33,14 @@ def test_score_lead_explainability():
     cold = score_lead("Xin tài liệu miễn phí về chuyển đổi số", "Facebook Ads", 150)
     assert cold["tier"] == "COLD"
 
+    trial = score_lead("Dùng thử được không", "Zalo Cá nhân", 1)
+    assert trial["tier"] in ("WARM", "HOT")
+    assert trial["score"] >= 60
+
+    register = score_lead("Tôi muốn đăng ký", "Zalo Cá nhân", 1)
+    assert register["tier"] in ("WARM", "HOT")
+    assert register["score"] >= 70
+
 
 def test_compute_roi_baseline():
     roi = compute_roi()
@@ -150,11 +158,17 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         r_tagged = client.post("/webhooks/zalo-personal", json={
             "senderId": "uid_chua_gan_nhan",
             "senderName": "Anh Hùng B2B",
-            "content": "Báo giá gói doanh nghiệp ngay cho anh",
+            "content": "Dùng thử được không em?",
         })
         assert r_tagged.status_code == 200
         assert r_tagged.json()["skipped"] is False
-        assert r_tagged.json()["reply_text"]
+        assert "14 ngày dùng thử" in r_tagged.json()["reply_text"]
+
+        # 5c. Kiểm tra endpoint chẩn đoán AI khi chưa có key
+        r_ai_test = client.post("/api/settings/test-ai")
+        assert r_ai_test.status_code == 200
+        assert "ok" in r_ai_test.json()
+        assert "source" in r_ai_test.json()
 
         # 6. Xuất file Excel thật
         r_xlsx = client.get("/api/export/excel")
