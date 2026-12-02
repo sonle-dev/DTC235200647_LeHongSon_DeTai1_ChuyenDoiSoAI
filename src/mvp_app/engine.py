@@ -165,20 +165,54 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
     last_err = ""
 
     if provider == "gemini" and gemini_key:
+        deprecated_models = {"gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"}
+        if model in deprecated_models or not model:
+            candidate_models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+        else:
+            candidate_models = list(dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-3.8-flash"]))
+
+        for m in candidate_models:
+            # Ưu tiên Google Generative Language API (hỗ trợ cả AIzaSy... lẫn khóa AQ.*)
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            payload = json.dumps({
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.45},
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    txt = (
+                        data.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                        .strip()
+                    )
+                    if txt:
+                        return txt, f"Google Gemini API ({m} • LIVE RAG)"
+            except Exception as err:
+                last_err = str(err)
+                print(f"[LLM GEMINI ERROR ({m})] {err}")
+
         if gemini_key.startswith("AQ."):
-            # Vertex AI Express Mode API Key (AQ.*)
-            candidate_models = [model] if model == "gemini-2.5-flash" else [model, "gemini-2.5-flash"]
+            # Dự phòng Vertex AI Express Mode nếu key thuộc Vertex Express thuần
             for m in candidate_models:
-                url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent"
+                url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent?key={gemini_key}"
                 payload = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}]}).encode("utf-8")
                 req = urllib.request.Request(
                     url,
                     data=payload,
-                    headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
+                    headers={"Content-Type": "application/json"},
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=12) as resp:
+                    with urllib.request.urlopen(req, timeout=15) as resp:
                         data = json.loads(resp.read().decode("utf-8"))
                         txt = (
                             data.get("candidates", [{}])[0]
@@ -192,31 +226,6 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
                 except Exception as err:
                     last_err = str(err)
                     print(f"[LLM GEMINI EXPRESS ERROR ({m})] {err}")
-        else:
-            # Standard Google AI Studio API Key (AIza...)
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-            payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=12) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    txt = (
-                        data.get("candidates", [{}])[0]
-                        .get("content", {})
-                        .get("parts", [{}])[0]
-                        .get("text", "")
-                        .strip()
-                    )
-                    if txt:
-                        return txt, f"Google Gemini API ({model} • LIVE RAG)"
-            except Exception as err:
-                last_err = str(err)
-                print(f"[LLM GEMINI ERROR] {err}")
 
     if openai_key:
         use_model = model if provider != "gemini" else "gpt-4o-mini"
@@ -274,8 +283,8 @@ def generate_sale_and_marketing_scripts(
         f"{history_lines}\n\n"
         f"Thông tin khách hàng hiện tại: Tên={customer_name}, Kênh={channel}, Phân loại={scoring['tier_label']}.\n"
         f"Tin nhắn mới nhất (đã ẩn danh PII): \"{masked_need}\"\n"
-        "Hãy viết 1 tin nhắn phản hồi tự nhiên bằng tiếng Việt (2-4 câu, xưng em/bên em, gọi anh/chị), "
-        "trả lời đúng trọng tâm và gợi mở bước tiếp theo (đặt lịch demo / gửi tài liệu dùng thử)."
+        "Hãy viết 1 tin nhắn phản hồi tự nhiên theo đúng ngữ cảnh cuộc trò chuyện bằng tiếng Việt (2-4 câu, xưng em/bên em, gọi anh/chị). "
+        "Nếu đã trò chuyện trước đó thì đi thẳng vào giải đáp câu hỏi mới nhất, không lặp lại lời chào rập khuôn, và gợi mở nhẹ nhàng bước tiếp theo."
     )
 
     llm_reply, ai_source = _call_llm(prompt, settings=settings)
@@ -302,7 +311,20 @@ def generate_sale_and_marketing_scripts(
             if target:
                 price_hint = f"{target['title']} ({target['price_vnd']:,} VNĐ)"
 
-        if any(k in need_lower for k in ("dùng thử", "trải nghiệm", "test")):
+        if any(k in need_lower for k in ("dễ sử dụng", "dễ dùng", "khó không", "sử dụng", "giao diện")):
+            sale_script = (
+                f"Dạ rất dễ sử dụng ạ {customer_name}! Giao diện hoàn toàn bằng tiếng Việt trực quan, thao tác chỉ 1-2 nút bấm và bên em có kỹ thuật viên kèm hướng dẫn 1-1 cho đến khi bên mình dùng thành thạo."
+            )
+        elif any(k in need_lower for k in ("hỗ trợ cài", "cài đặt", "setup", "nạp dữ liệu", "bảo trì")):
+            sale_script = (
+                f"Dạ có hỗ trợ cài đặt trọn gói từ A-Z ạ! Kỹ thuật viên bên em sẽ cấu hình sẵn kịch bản, nạp dữ liệu sản phẩm mẫu 1-1 và bàn giao hoàn chỉnh trong ngày để bên {customer_name} chỉ việc chạy luôn."
+            )
+        elif any(k in need_lower for k in ("chính sách", "hoàn tiền", "thanh toán", "trả góp", "bảo hành")):
+            policy_detail = best_item["content"] if (best_item and best_item.get("content")) else "Hỗ trợ chia nhỏ thanh toán làm 2 kỳ linh hoạt (0% lãi suất) và cam kết hoàn tiền 100% nếu không đạt KPI sau 30 ngày."
+            sale_script = (
+                f"Dạ bên em áp dụng chính sách rất rõ ràng cho {customer_name}: {policy_detail} Anh/chị cần em gửi thêm thông tin gói nào để cân nhắc không ạ?"
+            )
+        elif any(k in need_lower for k in ("dùng thử", "trải nghiệm", "test")):
             sale_script = (
                 f"Dạ em chào {customer_name}! Bên em hỗ trợ tặng 14 ngày dùng thử miễn phí kèm kỹ thuật viên nạp dữ liệu mẫu 1-1 qua {channel}. "
                 f"Anh/chị đang muốn dùng thử cho lĩnh vực hay quy mô mấy nhân sự để em kích hoạt tài khoản ngay ạ?"
@@ -336,11 +358,15 @@ def generate_sale_and_marketing_scripts(
                 f"Dạ em chào {customer_name}, em gửi mình tham khảo {price_hint}. "
                 f"Bên em có chính sách chia nhỏ thanh toán làm 2 kỳ linh hoạt (0% lãi suất) và tặng 14 ngày dùng thử miễn phí kèm hỗ trợ 1-1 ạ."
             )
-        else:
-            kb_ref = f" ({best_item['title']})" if best_item else ""
+        elif need_lower.strip() in ("hello", "hi", "alo", "xin chào", "chào bạn", "chào shop"):
             sale_script = (
-                f"Chào {customer_name}, bên em đã tiếp nhận thông tin{kb_ref} qua {channel}. "
-                f"Anh/chị đang quan tâm bảng giá, tính năng hay chính sách dùng thử để em tư vấn đúng trọng tâm ạ?"
+                f"Dạ em chào {customer_name}! Rất vui được hỗ trợ mình qua {channel}. Anh/chị đang muốn tìm hiểu sản phẩm, bảng giá hay chính sách dùng thử bên em ạ?"
+            )
+        else:
+            kb_ref = f" ({best_item['title']}: {best_item['content']})" if best_item else ""
+            sale_script = (
+                f"Dạ em đã ghi nhận câu hỏi \"{masked_need}\" của {customer_name}{kb_ref}. "
+                f"Anh/chị cho em biết thêm nhu cầu cụ thể để em tư vấn chính xác nhất ạ!"
             )
 
     if tier == "HOT":

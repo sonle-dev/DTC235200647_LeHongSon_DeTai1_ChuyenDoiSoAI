@@ -329,8 +329,8 @@
           <option value="gemini">Google Gemini API</option>
           <option value="openai">OpenAI / DeepSeek / Groq / Ollama Local</option>
         </select>
-        <label>Model sử dụng</label>
-        <input id="set-model" value="gemini-2.0-flash" />
+        <label>Model sử dụng (gợi ý: gemini-3.5-flash-lite hoặc gemini-3.8-flash)</label>
+        <input id="set-model" value="gemini-3.5-flash-lite" />
         <label>Google Gemini API Key (Google AI Studio / Vertex Express) <span id="gemini-key-status" style="font-weight:600;margin-left:6px;"></span></label>
         <input id="set-gemini-key" type="password" placeholder="Nhập AQ.... hoặc AIzaSy... (để trống nếu giữ nguyên)" />
         <label>OpenAI-Compatible API Key</label>
@@ -483,7 +483,9 @@
       keyStatusEl.textContent = "(Chưa có API Key — đang chạy Offline)";
     }
     document.getElementById("set-provider").value = cfg.ai_provider || "gemini";
-    document.getElementById("set-model").value = cfg.ai_model || "gemini-2.0-flash";
+    document.getElementById("set-model").value = (!cfg.ai_model || cfg.ai_model === "gemini-2.0-flash" || cfg.ai_model === "gemini-2.5-flash")
+      ? "gemini-3.5-flash-lite"
+      : cfg.ai_model;
     document.getElementById("set-openai-url").value = cfg.openai_base_url || "https://api.openai.com/v1";
     document.getElementById("set-fb-verify").value = cfg.fb_verify_token || "ictu_cdso_verify_2026";
     document.getElementById("set-zp-mode").value = cfg.zalo_personal_filter_mode || "SMART_INTENT";

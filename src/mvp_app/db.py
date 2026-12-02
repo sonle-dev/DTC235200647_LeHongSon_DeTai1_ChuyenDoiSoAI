@@ -44,7 +44,7 @@ DEFAULT_KB_ITEMS = [
 
 DEFAULT_SETTINGS = {
     "ai_provider": "gemini",
-    "ai_model": "gemini-2.0-flash",
+    "ai_model": "gemini-3.5-flash-lite",
     "gemini_api_key": "",
     "openai_api_key": "",
     "openai_base_url": "https://api.openai.com/v1",
