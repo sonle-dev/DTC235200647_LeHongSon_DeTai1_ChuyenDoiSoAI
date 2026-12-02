@@ -160,23 +160,56 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
     openai_base = (cfg.get("openai_base_url") or os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
 
     if provider == "gemini" and gemini_key:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=12) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                txt = (
-                    data.get("candidates", [{}])[0]
-                    .get("content", {})
-                    .get("parts", [{}])[0]
-                    .get("text", "")
-                    .strip()
+        if gemini_key.startswith("AQ."):
+            # Vertex AI Express Mode API Key (AQ.*)
+            candidate_models = [model] if model == "gemini-2.5-flash" else [model, "gemini-2.5-flash"]
+            for m in candidate_models:
+                url = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{m}:generateContent"
+                payload = json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}]}).encode("utf-8")
+                req = urllib.request.Request(
+                    url,
+                    data=payload,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
+                    method="POST",
                 )
-                if txt:
-                    return txt, f"Google Gemini API ({model} • LIVE RAG)"
-        except Exception as err:
-            print(f"[LLM GEMINI ERROR] {err}")
+                try:
+                    with urllib.request.urlopen(req, timeout=12) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                        txt = (
+                            data.get("candidates", [{}])[0]
+                            .get("content", {})
+                            .get("parts", [{}])[0]
+                            .get("text", "")
+                            .strip()
+                        )
+                        if txt:
+                            return txt, f"Google Gemini Express API ({m} • LIVE RAG)"
+                except Exception as err:
+                    print(f"[LLM GEMINI EXPRESS ERROR ({m})] {err}")
+        else:
+            # Standard Google AI Studio API Key (AIza...)
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    txt = (
+                        data.get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                        .strip()
+                    )
+                    if txt:
+                        return txt, f"Google Gemini API ({model} • LIVE RAG)"
+            except Exception as err:
+                print(f"[LLM GEMINI ERROR] {err}")
 
     if openai_key:
         use_model = model if provider != "gemini" else "gpt-4o-mini"
