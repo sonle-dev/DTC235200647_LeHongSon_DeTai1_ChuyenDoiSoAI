@@ -512,11 +512,12 @@ def api_send_lead_reply(ma_kh: str, req: ReplyRequest) -> dict[str, Any]:
     dispatched = False
     if lead["external_user_id"]:
         ch_low = lead["channel"].lower()
-        if "zalo cá nhân" in ch_low or "zalo ca nhan" in ch_low:
+        if "zalo cá nhân" in ch_low or "zalo ca nhan" in ch_low or "nhóm zalo" in ch_low or "nhom zalo" in ch_low:
+            t_type = 1 if ("nhóm zalo" in ch_low or "nhom zalo" in ch_low) else 0
             conn2 = get_conn()
             conn2.execute(
-                "INSERT INTO zalo_outbox (zalo_id, content, status, created_at) VALUES (?, ?, 'PENDING', ?)",
-                (lead["external_user_id"], req.content, now_iso),
+                "INSERT INTO zalo_outbox (zalo_id, content, thread_type, status, created_at) VALUES (?, ?, ?, 'PENDING', ?)",
+                (lead["external_user_id"], req.content, t_type, now_iso),
             )
             conn2.commit()
             conn2.close()
@@ -726,22 +727,28 @@ def api_delete_tag(tag_id: int) -> dict[str, Any]:
 def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
     """
     Endpoint nhận sự kiện trực tiếp từ Zalo Personal WebSocket Bridge (zalo_live_bridge.js).
-    Hỗ trợ 4 chế độ kiểm soát: TAGGED_ONLY (chỉ tài khoản được gắn nhãn), SMART_INTENT, WHITELIST_ONLY, ALL_INBOUND.
+    Hỗ trợ cả chat 1-1 lẫn Nhóm Zalo (GroupMessage) và 4 chế độ kiểm soát.
     """
     sender_id = str(payload.get("senderId") or payload.get("sender_id") or "")
     sender_name = str(payload.get("senderName") or payload.get("sender_name") or "Khách Zalo")
+    is_group = bool(payload.get("isGroup") or False)
+    group_id = str(payload.get("groupId") or (sender_id if is_group else ""))
+    group_name = str(payload.get("groupName") or "").strip()
     content = str(payload.get("content") or payload.get("message") or "").strip()
     if not content:
         raise HTTPException(status_code=400, detail="Thiếu nội dung tin nhắn")
 
+    thread_id = group_id if is_group else sender_id
+    channel_label = "Nhóm Zalo" if is_group else "Zalo Cá nhân"
     cfg = get_settings()
 
-    # Lớp 1: Chặn danh sách người thân / bạn bè / thầy cô (Blacklist)
+    # Lớp 1: Chặn danh sách người thân / bạn bè / nhóm chặn (Blacklist)
     blacklist_raw = cfg.get("zalo_personal_blacklist", "")
     blacklist = [x.strip().lower() for x in blacklist_raw.split(",") if x.strip()]
     name_low = sender_name.lower()
-    id_low = sender_id.lower()
-    if any(b in name_low or b == id_low for b in blacklist):
+    id_low = thread_id.lower()
+    gname_low = group_name.lower()
+    if any(b in name_low or (gname_low and b in gname_low) or b == id_low for b in blacklist):
         return {
             "auto_reply_enabled": False,
             "skipped": True,
@@ -749,23 +756,25 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
             "reply_text": "",
         }
 
-    # Kiểm tra xem người này đã từng là khách hàng trong phễu CRM chưa
+    # Kiểm tra xem người/nhóm này đã từng nằm trong phễu CRM chưa
     conn = get_conn()
     existing_lead = conn.execute(
-        "SELECT id FROM leads WHERE external_user_id = ? AND channel = 'Zalo Cá nhân' LIMIT 1",
-        (sender_id,),
+        "SELECT id FROM leads WHERE external_user_id = ? AND channel = ? LIMIT 1",
+        (thread_id, channel_label),
     ).fetchone()
     conn.close()
 
     # Lớp 2: Lọc theo chế độ
     filter_mode = (cfg.get("zalo_personal_filter_mode") or "SMART_INTENT").upper()
-    if filter_mode == "TAGGED_ONLY" and not is_account_tagged(sender_id, sender_name):
-        return {
-            "auto_reply_enabled": False,
-            "skipped": True,
-            "reason": "NOT_TAGGED_FOR_AI",
-            "reply_text": "",
-        }
+    if filter_mode == "TAGGED_ONLY":
+        tagged = is_account_tagged(thread_id, group_name if is_group else sender_name) or is_account_tagged(sender_id, sender_name)
+        if not tagged:
+            return {
+                "auto_reply_enabled": False,
+                "skipped": True,
+                "reason": "NOT_TAGGED_FOR_AI",
+                "reply_text": "",
+            }
 
     if filter_mode == "WHITELIST_ONLY" and not existing_lead:
         return {
@@ -786,13 +795,16 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
                 "reply_text": "",
             }
 
+    lead_display_name = (f"Nhóm: {group_name}" if group_name else f"Nhóm {thread_id[-4:]}") if is_group else sender_name
+    inbound_text = f"{sender_name}: {content}" if is_group else content
+
     res = process_inbound_message(
-        customer_name=sender_name,
+        customer_name=lead_display_name,
         phone="",
-        channel="Zalo Cá nhân",
-        message=content,
-        campaign_utm="zalo_personal_organic",
-        external_user_id=sender_id,
+        channel=channel_label,
+        message=inbound_text,
+        campaign_utm="zalo_group_organic" if is_group else "zalo_personal_organic",
+        external_user_id=thread_id,
     )
     return {
         "auto_reply_enabled": cfg.get("auto_reply_zalo_personal", "true") == "true",
@@ -808,7 +820,7 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
 def api_zalo_personal_outbox() -> dict[str, Any]:
     conn = get_conn()
     rows = conn.execute(
-        "SELECT id, zalo_id, content, created_at FROM zalo_outbox WHERE status = 'PENDING' ORDER BY id ASC LIMIT 20"
+        "SELECT id, zalo_id, content, thread_type, created_at FROM zalo_outbox WHERE status = 'PENDING' ORDER BY id ASC LIMIT 20"
     ).fetchall()
     conn.close()
     return {"items": [dict(r) for r in rows]}

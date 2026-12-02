@@ -165,11 +165,16 @@ def init_db(db_path: Path | None = None, seed_mock: bool = True) -> None:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             zalo_id TEXT NOT NULL,
             content TEXT NOT NULL,
+            thread_type INTEGER NOT NULL DEFAULT 0,
             status TEXT NOT NULL DEFAULT 'PENDING',
             created_at TEXT NOT NULL
         );
         """
     )
+    try:
+        cur.execute("ALTER TABLE zalo_outbox ADD COLUMN thread_type INTEGER NOT NULL DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
 
     now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 

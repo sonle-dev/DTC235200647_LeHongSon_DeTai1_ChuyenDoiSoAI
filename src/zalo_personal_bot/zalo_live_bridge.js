@@ -39,51 +39,86 @@ async function startBridge() {
   );
 
   const api = await zalo.login();
-  console.log("[2/3] Đăng nhập Zalo thành công! Gõ #ai hoặc #stop trong khung chat bất kỳ để gắn/gỡ nhãn AI.");
+  console.log("[2/3] Đăng nhập Zalo thành công! Hỗ trợ cả chat 1-1 và Nhóm Zalo (gõ #ai hoặc #stop để bật/tắt).");
+
+  const groupNameCache = new Map();
+  async function resolveGroupName(groupId) {
+    if (groupNameCache.has(groupId)) return groupNameCache.get(groupId);
+    try {
+      const gInfo = await api.getGroupInfo(groupId);
+      const name = gInfo?.gridInfoMap?.[groupId]?.name || `Nhóm ${groupId.slice(-4)}`;
+      groupNameCache.set(groupId, name);
+      return name;
+    } catch (_) {
+      return `Nhóm ${groupId.slice(-4)}`;
+    }
+  }
 
   api.listener.on("message", async (message) => {
     try {
-      if (message.type !== MessageType.DirectMessage) return;
+      const isGroup = message.type === MessageType.GroupMessage;
+      if (message.type !== MessageType.DirectMessage && !isGroup) return;
       if (typeof message.data?.content !== "string") return;
 
-      const senderId = String(message.threadId);
-      const senderName = String(message.data.dName || senderId);
+      const threadId = String(message.threadId);
+      const senderUid = String(message.data.uidFrom || threadId);
+      let senderName = String(message.data.dName || senderUid);
       const content = message.data.content.trim();
       if (!content) return;
 
-      // Lệnh gắn/gỡ nhãn nhanh do chính chủ tài khoản gõ trong khung chat Zalo
+      // Lệnh gắn/gỡ nhãn nhanh do chính chủ tài khoản gõ trong khung chat 1-1 hoặc Nhóm
       if (message.isSelf) {
         const cmd = content.toLowerCase();
         if (cmd === "#ai" || cmd === "#bat" || cmd === "#stop" || cmd === "#tat") {
-          let targetName = senderId;
-          try {
-            const info = await api.getUserInfo(senderId);
-            const prof = info?.changed_profiles?.[senderId];
-            if (prof) targetName = prof.displayName || prof.zaloName || senderId;
-          } catch (_) {}
+          let targetName = threadId;
+          if (isGroup) {
+            targetName = await resolveGroupName(threadId);
+          } else {
+            try {
+              const info = await api.getUserInfo(threadId);
+              const prof = info?.changed_profiles?.[threadId];
+              if (prof) targetName = prof.displayName || prof.zaloName || threadId;
+            } catch (_) {}
+          }
 
           const enableFlag = (cmd === "#ai" || cmd === "#bat");
           await fetch(`${baseApiUrl}/api/tags`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ zalo_id: senderId, display_name: targetName, tag_label: "KHACH_HANG_AI", enabled: enableFlag }),
+            body: JSON.stringify({ zalo_id: threadId, display_name: targetName, tag_label: isGroup ? "NHOM_ZALO_AI" : "KHACH_HANG_AI", enabled: enableFlag }),
           });
           if (enableFlag) {
-            console.log(`\n[ĐÃ GẮN NHÃN AI] Tài khoản ${targetName} (${senderId}) -> AI sẽ tự động hỗ trợ người này!`);
+            console.log(`\n[ĐÃ GẮN NHÃN AI] ${isGroup ? "Nhóm" : "Tài khoản"} ${targetName} (${threadId}) -> Mọi thành viên nhắn vào sẽ được AI tự trả lời!`);
           } else {
-            console.log(`\n[ĐÃ GỠ NHÃN AI] Tài khoản ${targetName} (${senderId}) -> AI đã tắt hỗ trợ cho người này.`);
+            console.log(`\n[ĐÃ GỠ NHÃN AI] ${isGroup ? "Nhóm" : "Tài khoản"} ${targetName} (${threadId}) -> AI đã tắt hỗ trợ.`);
           }
           try { await api.undo(message); } catch (_) {}
         }
         return;
       }
 
-      console.log(`\n[ZALO INBOUND] Từ ${senderName} (${senderId}): "${content}"`);
+      const groupName = isGroup ? await resolveGroupName(threadId) : "";
+      if (isGroup && senderName === senderUid) {
+        try {
+          const info = await api.getUserInfo(senderUid);
+          const prof = info?.changed_profiles?.[senderUid];
+          if (prof) senderName = prof.displayName || prof.zaloName || senderName;
+        } catch (_) {}
+      }
+
+      console.log(`\n[ZALO INBOUND${isGroup ? ` • NHÓM: ${groupName}` : ""}] Từ ${senderName} (${threadId}): "${content}"`);
 
       const resp = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ senderId, senderName, content }),
+        body: JSON.stringify({
+          senderId: threadId,
+          senderName,
+          content,
+          isGroup,
+          groupId: isGroup ? threadId : "",
+          groupName,
+        }),
       });
 
       if (!resp.ok) {
@@ -93,7 +128,7 @@ async function startBridge() {
 
       const data = await resp.json();
       if (data.skipped) {
-        console.log(`-> [BỎ QUA] Lý do: ${data.reason} (Chưa gắn nhãn AI / không phải khách hàng)`);
+        console.log(`-> [BỎ QUA] Lý do: ${data.reason} (Chưa gắn nhãn AI / không khớp bộ lọc)`);
         return;
       }
 
@@ -104,8 +139,8 @@ async function startBridge() {
         console.log(`-> Giả lập độ trễ người thật ${delayMs}ms trước khi gửi...`);
         await sleep(delayMs);
 
-        await api.sendMessage(data.reply_text, message.threadId, MessageType.DirectMessage);
-        console.log(`[ZALO ĐÃ TRẢ LỜI]: "${data.reply_text}"`);
+        await api.sendMessage(data.reply_text, message.threadId, message.type);
+        console.log(`[ZALO ĐÃ TRẢ LỜI${isGroup ? ` • NHÓM` : ""}]: "${data.reply_text}"`);
       }
     } catch (err) {
       console.error("[LỖI XỬ LÝ TIN NHẮN]:", err.message);
@@ -134,7 +169,8 @@ async function startBridge() {
       if (!res.ok) return;
       const payload = await res.json();
       for (const item of payload.items || []) {
-        await api.sendMessage(item.content, item.zalo_id, MessageType.DirectMessage);
+        const targetType = item.thread_type === 1 ? MessageType.GroupMessage : MessageType.DirectMessage;
+        await api.sendMessage(item.content, item.zalo_id, targetType);
         await fetch(`${baseApiUrl}/api/zalo-personal/outbox/${item.id}/ack`, { method: "POST" });
         console.log(`[WEB SALE -> ZALO] Đã gửi tới ${item.zalo_id}: "${item.content}"`);
       }

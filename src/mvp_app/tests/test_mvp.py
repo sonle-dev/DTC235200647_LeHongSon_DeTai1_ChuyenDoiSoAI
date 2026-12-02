@@ -178,6 +178,36 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert client.post(f"/api/zalo-personal/outbox/{outbox[0]['id']}/ack").json()["ok"] is True
         assert len(client.get("/api/zalo-personal/outbox").json()["items"]) == 0
 
+        # 5b-2. Nhóm Zalo (GroupMessage): gắn nhãn 1 nhóm -> bất kỳ thành viên nào nhắn (không cần @ai) đều được trả lời
+        client.post("/api/tags", json={
+            "zalo_id": "group_123456",
+            "display_name": "Nhóm Tư Vấn SME",
+            "tag_label": "NHOM_ZALO_AI",
+            "enabled": True,
+        })
+        r_grp = client.post("/webhooks/zalo-personal", json={
+            "senderId": "group_123456",
+            "senderName": "Thành viên Minh",
+            "content": "Cho hỏi dùng thử gói này được không?",
+            "isGroup": True,
+            "groupId": "group_123456",
+            "groupName": "Nhóm Tư Vấn SME",
+        })
+        assert r_grp.status_code == 200
+        assert r_grp.json()["skipped"] is False
+        assert r_grp.json()["reply_text"]
+        grp_lead_id = r_grp.json()["lead_id"]
+
+        r_grp_manual = client.post(f"/api/leads/{grp_lead_id}/reply", json={
+            "content": "Chào cả nhóm, bên mình gửi bảng giá nhé",
+            "sender": "SALE",
+        })
+        assert r_grp_manual.status_code == 200
+        grp_outbox = client.get("/api/zalo-personal/outbox").json()["items"]
+        assert grp_outbox[0]["thread_type"] == 1
+        assert grp_outbox[0]["zalo_id"] == "group_123456"
+        client.post(f"/api/zalo-personal/outbox/{grp_outbox[0]['id']}/ack")
+
         # 5c. Kiểm tra endpoint chẩn đoán AI khi chưa có key
         r_ai_test = client.post("/api/settings/test-ai")
         assert r_ai_test.status_code == 200
