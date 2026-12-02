@@ -54,21 +54,25 @@ async function startBridge() {
       // Lệnh gắn/gỡ nhãn nhanh do chính chủ tài khoản gõ trong khung chat Zalo
       if (message.isSelf) {
         const cmd = content.toLowerCase();
-        if (cmd === "#ai" || cmd === "#bat") {
+        if (cmd === "#ai" || cmd === "#bat" || cmd === "#stop" || cmd === "#tat") {
+          let targetName = senderId;
+          try {
+            const info = await api.getUserInfo(senderId);
+            const prof = info?.changed_profiles?.[senderId];
+            if (prof) targetName = prof.displayName || prof.zaloName || senderId;
+          } catch (_) {}
+
+          const enableFlag = (cmd === "#ai" || cmd === "#bat");
           await fetch(`${baseApiUrl}/api/tags`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ zalo_id: senderId, display_name: senderName, tag_label: "KHACH_HANG_AI", enabled: true }),
+            body: JSON.stringify({ zalo_id: senderId, display_name: targetName, tag_label: "KHACH_HANG_AI", enabled: enableFlag }),
           });
-          console.log(`\n[ĐÃ GẮN NHÃN AI] Tài khoản ${senderName} (${senderId}) -> AI sẽ tự động hỗ trợ người này!`);
-          try { await api.undo(message); } catch (_) {}
-        } else if (cmd === "#stop" || cmd === "#tat") {
-          await fetch(`${baseApiUrl}/api/tags`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ zalo_id: senderId, display_name: senderName, tag_label: "KHACH_HANG_AI", enabled: false }),
-          });
-          console.log(`\n[ĐÃ GỠ NHÃN AI] Tài khoản ${senderName} (${senderId}) -> AI đã tắt hỗ trợ cho người này.`);
+          if (enableFlag) {
+            console.log(`\n[ĐÃ GẮN NHÃN AI] Tài khoản ${targetName} (${senderId}) -> AI sẽ tự động hỗ trợ người này!`);
+          } else {
+            console.log(`\n[ĐÃ GỠ NHÃN AI] Tài khoản ${targetName} (${senderId}) -> AI đã tắt hỗ trợ cho người này.`);
+          }
           try { await api.undo(message); } catch (_) {}
         }
         return;
@@ -110,6 +114,11 @@ async function startBridge() {
 
   api.listener.on("error", (err) => {
     console.error("[LỖI WEBSOCKET ZALO]:", err);
+  });
+
+  api.listener.on("closed", () => {
+    console.error("\n[NGẮT KẾT NỐI ZALO] Zalo Web chỉ cho phép 1 kết nối chạy cùng lúc.");
+    console.error("-> Hãy ĐÓNG tab trình duyệt https://chat.zalo.me đi (chỉ dùng app Zalo trên điện thoại hoặc Zalo PC), sau đó chạy lại Bridge.");
   });
 
   api.listener.start();
