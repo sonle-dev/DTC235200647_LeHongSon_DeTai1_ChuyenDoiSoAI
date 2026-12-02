@@ -78,19 +78,25 @@ Dự án tập trung giải quyết bài toán cốt lõi của các **Doanh ngh
 │   ├── 01_De_Cuong_Du_An_Chuyen_Doi_So.md             # Toàn văn báo cáo 8 phần chuẩn ICTU
 │   ├── 02_Tam_Nhin_Va_Lo_Trinh_3_Nam_2026_2028.md     # Chiến lược chuyển đổi số dài hạn
 │   ├── 03_Bo_Kich_Ban_Sale_Va_Marketing_Tu_Dong.md    # Kịch bản tư vấn & nuôi dưỡng Lead của AI
-│   └── 04_Cam_Nang_Van_Dap_Va_Can_Cu_Khoa_Hoc.md      # Hướng dẫn bảo vệ & tra cứu nguồn số liệu
-├── BaoCao_ChinhThuc_Nhom_LeHongSon_DTC235200647.docx     # File Word chính thức đầy đủ nhất nộp thầy
+│   ├── 04_Cam_Nang_Van_Dap_Va_Can_Cu_Khoa_Hoc.md      # Hướng dẫn bảo vệ & tra cứu nguồn số liệu
+│   ├── 05_Bao_Cao_Bai_8_Do_Luong_Va_HocTapLienTuc.md  # Báo cáo chuyên đề Bài 8 áp dụng cho dự án
+│   └── 06_Bao_Cao_Bai_9_Moi_Truong_Lam_Viec_Hien_Dai_Va_Thuyet_Trinh.md # Báo cáo Bài 9 & Kịch bản 10 phút
+├── BaoCao_ChinhThuc_Nhom_LeHongSon_DTC235200647.docx     # File Word đề cương tổng hợp 8 phần
+├── BaoCao_Bai8_DoLuong_Va_HocTapLienTuc_Nhom7Nguoi.docx  # File Word báo cáo riêng cho Bài 8
+├── BaoCao_Bai9_MoiTruongLamViecHienDai_Nhom7Nguoi.docx   # File Word báo cáo riêng cho Bài 9
 ├── Slide_ThuyetTrinh_DeTai1_SaleMarketingAI.pptx         # Bộ 11 Slide thuyết trình Business Pitching (10 phút)
 ├── Du_Lieu_Khao_Sat_MockData.xlsx                        # File Excel dữ liệu đối chứng thực tế
 └── src/
-    ├── mvp_app/                                       # Web App MVP Demo hoàn chỉnh (FastAPI + UI)
-    │   ├── app.py                                     # REST API Server & Dashboard
+    ├── mvp_app/                                       # Hệ thống thực chiến AI Sale & Marketing (FastAPI + SQLite)
+    │   ├── app.py                                     # REST API, Webhooks (Zalo/FB/Web) & Drip Scheduler
+    │   ├── db.py                                      # Tầng lưu trữ SQLite & Gắn nhãn tài khoản AI
     │   ├── engine.py                                  # Lõi Data Masking, Lead Scoring, RAG & ROI
-    │   ├── static/index.html                          # Giao diện trình diễn 4 tab trực quan
-    │   └── tests/test_mvp.py                          # Kiểm thử tự động (5/5 passed)
-    └── zalo_personal_bot/                             # Mã nguồn module tự động hóa Zalo cá nhân
-        ├── zalo_ai_service.js                         # Lõi xử lý AI & giả lập độ trễ người thật
-        ├── config.example.json                        # Cấu hình API key & kho tri thức
+    │   ├── static/index.html                          # Bảng điều khiển 5 tab trực quan
+    │   └── tests/test_mvp.py                          # Kiểm thử tự động (4/4 passed)
+    └── zalo_personal_bot/                             # Cầu nối Zalo Cá nhân WebSocket (zca-js)
+        ├── zalo_live_bridge.js                        # Bridge 24/7 hỗ trợ gắn nhãn #ai / #stop
+        ├── zalo_session.example.json                  # Cấu hình imei + cookie mẫu
+        ├── zalo_ai_service.js                         # Sandbox module mẫu
         ├── package.json                               # Định nghĩa module
-        └── README.md                                  # Hướng dẫn kỹ thuật chi tiết
+        └── README.md                                  # Hướng dẫn kết nối Zalo Cá nhân
 ```
