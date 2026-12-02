@@ -208,6 +208,26 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert grp_outbox[0]["zalo_id"] == "group_123456"
         client.post(f"/api/zalo-personal/outbox/{grp_outbox[0]['id']}/ack")
 
+        # 5b-3. Khi chế độ là SMART_INTENT nhưng nhóm ĐÃ gắn nhãn #ai -> thành viên nhắn câu ngắn ("sao") vẫn trả lời ngay
+        client.post("/api/settings", json={"zalo_personal_filter_mode": "SMART_INTENT"})
+        client.post("/api/tags", json={
+            "zalo_id": "group_smart_tagged",
+            "display_name": "Nhóm Mới Đã Gắn Nhãn",
+            "tag_label": "NHOM_ZALO_AI",
+            "enabled": True,
+        })
+        r_grp_short = client.post("/webhooks/zalo-personal", json={
+            "senderId": "group_smart_tagged",
+            "senderName": "Thành viên Duyên",
+            "content": "sao",
+            "isGroup": True,
+            "groupId": "group_smart_tagged",
+            "groupName": "Nhóm Mới Đã Gắn Nhãn",
+        })
+        assert r_grp_short.status_code == 200
+        assert r_grp_short.json()["skipped"] is False
+        assert r_grp_short.json()["reply_text"]
+
         # 5c. Kiểm tra endpoint chẩn đoán AI khi chưa có key
         r_ai_test = client.post("/api/settings/test-ai")
         assert r_ai_test.status_code == 200

@@ -764,19 +764,18 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
     ).fetchone()
     conn.close()
 
-    # Lớp 2: Lọc theo chế độ
+    # Lớp 2: Lọc theo chế độ (tài khoản/nhóm đã gắn nhãn #ai luôn được ưu tiên thông qua)
+    is_tagged = is_account_tagged(thread_id, group_name if is_group else sender_name) or is_account_tagged(sender_id, sender_name)
     filter_mode = (cfg.get("zalo_personal_filter_mode") or "SMART_INTENT").upper()
-    if filter_mode == "TAGGED_ONLY":
-        tagged = is_account_tagged(thread_id, group_name if is_group else sender_name) or is_account_tagged(sender_id, sender_name)
-        if not tagged:
-            return {
-                "auto_reply_enabled": False,
-                "skipped": True,
-                "reason": "NOT_TAGGED_FOR_AI",
-                "reply_text": "",
-            }
+    if filter_mode == "TAGGED_ONLY" and not is_tagged:
+        return {
+            "auto_reply_enabled": False,
+            "skipped": True,
+            "reason": "NOT_TAGGED_FOR_AI",
+            "reply_text": "",
+        }
 
-    if filter_mode == "WHITELIST_ONLY" and not existing_lead:
+    if filter_mode == "WHITELIST_ONLY" and not existing_lead and not is_tagged:
         return {
             "auto_reply_enabled": False,
             "skipped": True,
@@ -784,7 +783,7 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
             "reply_text": "",
         }
 
-    if filter_mode == "SMART_INTENT" and not existing_lead:
+    if filter_mode == "SMART_INTENT" and not existing_lead and not is_tagged:
         kws = [k.strip().lower() for k in cfg.get("zalo_personal_keywords", "").split(",") if k.strip()]
         msg_low = content.lower()
         if not any(kw in msg_low for kw in kws):
