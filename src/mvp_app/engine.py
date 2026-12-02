@@ -47,8 +47,10 @@ def score_lead(need: str, channel: str, delay_minutes: float = 0) -> dict[str, A
     reasons: list[str] = ["Điểm nền khách hàng chủ động tương tác (+35)"]
 
     high_intent = [
+        ("xin giá", 25, "Hỏi trực tiếp xin giá sản phẩm/dịch vụ (+25)"),
         ("báo giá", 25, "Hỏi trực tiếp báo giá sản phẩm/dịch vụ (+25)"),
         ("bao nhiêu", 20, "Hỏi giá cụ thể (+20)"),
+        ("giá", 20, "Quan tâm trực tiếp đến giá bán (+20)"),
         ("doanh nghiệp", 20, "Nhu cầu cấp doanh nghiệp B2B (+20)"),
         ("b2b", 20, "Khách hàng doanh nghiệp B2B (+20)"),
         ("gọi lại", 20, "Yêu cầu gọi lại tư vấn trực tiếp (+20)"),
@@ -58,6 +60,8 @@ def score_lead(need: str, channel: str, delay_minutes: float = 0) -> dict[str, A
         ("demo", 15, "Muốn trải nghiệm/dùng thử demo (+15)"),
         ("crm", 10, "Tìm đúng giải pháp CRM/Chuyển đổi số (+10)"),
         ("chuyển đổi số", 10, "Đúng từ khóa trọng tâm giải pháp (+10)"),
+        ("sản phẩm", 10, "Hỏi thông tin sản phẩm (+10)"),
+        ("dịch vụ", 10, "Hỏi thông tin dịch vụ (+10)"),
         ("mua", 15, "Có ý định mua hàng rõ rệt (+15)"),
     ]
     warm_intent = [
@@ -171,8 +175,8 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
                 )
                 if txt:
                     return txt, f"Google Gemini API ({model} • LIVE RAG)"
-        except Exception:
-            pass
+        except Exception as err:
+            print(f"[LLM GEMINI ERROR] {err}")
 
     if openai_key:
         use_model = model if provider != "gemini" else "gpt-4o-mini"
@@ -194,8 +198,8 @@ def _call_llm(prompt: str, settings: dict[str, str] | None = None) -> tuple[str 
                 txt = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
                 if txt:
                     return txt, f"OpenAI-Compatible API ({use_model} • LIVE RAG)"
-        except Exception:
-            pass
+        except Exception as err:
+            print(f"[LLM OPENAI ERROR] {err}")
 
     return None, "AI Rule & RAG Engine (Chế độ Offline Dự phòng)"
 
@@ -252,13 +256,13 @@ def generate_sale_and_marketing_scripts(
                 )
             else:
                 sale_script = (
-                    f"Dạ em chào {customer_name}! Em gửi mình thông tin {price_hint} "
-                    f"(cam kết hoàn tiền 100% nếu không hiệu quả sau 30 ngày). "
-                    f"Em gửi kèm link dùng thử 14 ngày miễn phí để mình trải nghiệm thực tế ngay nhé ạ!"
+                    f"Dạ em chào {customer_name}! Bên em gửi mình báo giá {price_hint} "
+                    f"(hỗ trợ thanh toán 2 kỳ và cam kết hoàn tiền 100% nếu không hiệu quả sau 30 ngày). "
+                    f"Anh/chị đang muốn áp dụng cho quy mô bao nhiêu người để em tư vấn gói tối ưu nhất ạ?"
                 )
         elif tier == "WARM":
             sale_script = (
-                f"Dạ em chào {customer_name}, em hiểu mình đang cân nhắc kỹ về ngân sách và tính phù hợp. "
+                f"Dạ em chào {customer_name}, em gửi mình tham khảo {price_hint}. "
                 f"Bên em có chính sách chia nhỏ thanh toán làm 2 kỳ linh hoạt (0% lãi suất) và tặng 14 ngày dùng thử miễn phí kèm hỗ trợ 1-1 ạ."
             )
         else:
