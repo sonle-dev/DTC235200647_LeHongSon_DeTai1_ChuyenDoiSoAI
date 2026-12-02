@@ -1,67 +1,67 @@
-# BÁO CÁO TRÌNH BAN GIÁM ĐỐC (CHUYÊN ĐỀ BÀI 9): MÔI TRƯỜNG LÀM VIỆC SỐ & KỊCH BẢN TRÌNH BÀY DỰ ÁN
+# BÁO CÁO CHUYÊN ĐỀ BÀI 9: CHUYỂN ĐỔI MÔI TRƯỜNG LÀM VIỆC SỐ & KỊCH BẢN TRÌNH BÀY DỰ ÁN
 
-* **Kính gửi:** Ban Giám đốc Doanh nghiệp / Hội đồng Thẩm định Dự án (GVHD: TS. Nguyễn Hải Minh – ThS. Mai Văn Hoàn)
-* **Đơn vị đề xuất:** Nhóm Dự án Chuyển đổi số Sale & Marketing (7 thành viên – Lớp CNTT K22B)
-* **Đại diện trình bày (Leader):** Lê Hồng Sơn (`DTC235200647`)
-* **Thành viên cùng thực hiện:** Lưu Thị Khánh Ly (Thư ký - `DTC235200483`), Vũ Gia Bảo Anh (`DTC235200043`), Đoàn Thị Lệ Duyên (`DTC235200144`), Sầm Duy Khánh (`DTC235200401`), Ngô Thị Sinh (`DTC235200645`), Nguyễn Thanh Tùng (`DTC235200811`)
-
----
-
-## TÓM TẮT ĐIỀU HÀNH (CHUYỂN ĐỔI CÁCH LÀM VIỆC CỦA ĐỘI NGŨ)
-
-Thưa Sếp, ngoài việc tăng doanh số, dự án này thay đổi tận gốc cách nhân viên Sale, Marketing và Kỹ thuật phối hợp với nhau hàng ngày: **không còn thất lạc bảng giá trên máy cá nhân, không họp hành lê thê mất giờ bán hàng, và kiểm soát chặt rủi ro khi dùng trí tuệ nhân tạo.**
+* **Đơn vị thẩm định:** Ban Giám đốc Doanh nghiệp / Hội đồng Đánh giá Học phần Chuyển đổi số (GVHD: TS. Nguyễn Hải Minh – ThS. Mai Văn Hoàn)
+* **Đơn vị thực hiện:** Nhóm Dự án Chuyển đổi số Sale & Marketing (7 thành viên – Lớp CNTT K22B)
+* **Trưởng nhóm điều phối (Leader):** Lê Hồng Sơn (`DTC235200647`)
+* **Thành viên tham gia:** Lưu Thị Khánh Ly (Thư ký - `DTC235200483`), Vũ Gia Bảo Anh (`DTC235200043`), Đoàn Thị Lệ Duyên (`DTC235200144`), Sầm Duy Khánh (`DTC235200401`), Ngô Thị Sinh (`DTC235200645`), Nguyễn Thanh Tùng (`DTC235200811`)
 
 ---
 
-## 1. CHUẨN HÓA KHO TÀI SẢN SỐ & CÁCH PHỐI HỢP NỘI BỘ
+## TÓM TẮT ĐIỀU HÀNH (EXECUTIVE SUMMARY)
 
-Thay vì nhân viên giữ dữ liệu rải rác dẫn đến nghỉ việc là mất khách, toàn bộ tài sản số của dự án được tập trung vào 3 trục:
-
-1. **Một "Tủ hồ sơ bảng giá chuẩn" duy nhất (Wiki / Kho tri thức nội bộ):**
-   * Toàn bộ giá bán, chiết khấu gói Team 15%, chính sách trả góp 2 kỳ và cam kết hoàn tiền được lưu tập trung một chỗ. Nhân viên mới vào làm ngày đầu hay Trợ lý AI đều lấy chung từ nguồn này, **tuyệt đối không có chuyện mỗi Sale báo một giá**.
-2. **Lưu trữ & kiểm soát phiên bản công việc trên GitHub (Chuẩn kỹ thuật Bài 9):**
-   * Toàn bộ tài liệu dự án, dữ liệu kiểm chứng và phần mềm chạy thử được quản lý tập trung tại kho lưu trữ nhóm (`github.com/sonle-dev/DTC235200647_LeHongSon_DeTai1_ChuyenDoiSoAI`), giúp kiểm soát lịch sử sửa đổi rõ ràng và chạy kiểm thử tự động trước khi bàn giao.
-3. **Bám sát kênh giao tiếp quen thuộc tại Việt Nam (Zalo OA & Zalo Cá nhân):**
-   * Không bắt khách hàng tải app mới; tận dụng chính Zalo – nơi khách Việt Nam nhắn tin mua hàng nhiều nhất – để kết nối về hệ thống quản lý của Sếp.
+Song song với mục tiêu tăng trưởng doanh thu, giải pháp chuyển đổi số tác động trực tiếp đến phương thức làm việc hằng ngày của đội ngũ Sale, Marketing và Kỹ thuật: **tập trung hóa kho tri thức bán hàng, chuẩn hóa kỷ luật hội họp để bảo vệ thời gian tư vấn khách hàng và thiết lập 5 cơ chế kiểm soát rủi ro khi ứng dụng trí tuệ nhân tạo.**
 
 ---
 
-## 2. QUY TẮC HỌP THÔNG MINH: TIẾT KIỆM GIỜ VÀNG CHO ĐỘI BÁN HÀNG
+## 1. CHUẨN HÓA TÀI SẢN TRI THỨC & QUY TRÌNH CỘNG TÁC SỐ (BÀI 9.1 – 9.2)
 
-Nhân viên Sale cần thời gian chốt khách chứ không phải ngồi họp. Nhóm phân tách rõ **khi nào họp Online, khi nào họp Trực tiếp**:
+Để chấm dứt tình trạng dữ liệu nằm phân tán trên máy tính cá nhân của nhân viên, hệ thống thiết lập 3 trụ cột cộng tác số:
 
-| Hình thức họp | Dùng cho việc gì? | Lợi ích cho Công ty | Kỷ luật thực thi |
+1. **Kho tri thức bán hàng thống nhất (Single Knowledge Base):**
+   * Toàn bộ bảng giá, chiết khấu gói Team 15%, chính sách thanh toán 2 kỳ và cam kết hoàn tiền được số hóa tại một nguồn duy nhất. Nhân sự mới và hệ thống AI cùng khai thác chung dữ liệu này, đảm bảo tính nhất quán tuyệt đối trong mọi thông tin gửi tới khách hàng.
+2. **Quản lý phiên bản và tài liệu tập trung (Git & GitHub):**
+   * Toàn bộ tài liệu đề cương, dữ liệu đối chứng và mã nguồn phần mềm thử nghiệm của 7 thành viên được quản lý phiên bản tập trung tại `github.com/sonle-dev/DTC235200647_LeHongSon_DeTai1_ChuyenDoiSoAI`, đảm bảo tính minh bạch, truy vết được lịch sử chỉnh sửa và kiểm thử chất lượng tự động.
+3. **Khai thác hệ sinh thái giao tiếp phổ biến tại Việt Nam:**
+   * Tích hợp trực tiếp **Zalo OA** và **Zalo Cá nhân** – hai kênh phát sinh tỷ lệ tương tác khách hàng cao nhất của doanh nghiệp SME – để đưa toàn bộ luồng trao đổi về hệ thống điều hành chung.
+
+---
+
+## 2. KỶ LUẬT HỘI HỌP HYBRID: TỐI ƯU THỜI GIAN CHO ĐỘI KINH DOANH (BÀI 9.3)
+
+Thời gian của đội ngũ bán hàng là nguồn lực tạo ra doanh thu trực tiếp. Dự án chuẩn hóa việc kết hợp linh hoạt giữa họp trực tuyến và họp trực tiếp:
+
+| Hình thức họp | Phạm vi áp dụng | Giá trị mang lại cho Doanh nghiệp | Nguyên tắc vận hành |
 | :--- | :--- | :--- | :--- |
-| **Họp Online nhanh (15 phút)** | • Điểm tin sáng giữa Sale & Marketing.<br>• Rà soát số liệu phễu khách hàng tuần.<br>• Trình diễn sửa lỗi từ xa. | Không tốn tiền và thời gian đi lại; nhìn thẳng vào màn hình số liệu để ra quyết định ngay. | Gửi trước 3 đầu việc cần chốt; kết thúc đúng 15 phút để Sale quay lại gọi khách. |
-| **Họp Trực tiếp (Offline)** | • Bàn chiến lược chiến dịch lớn.<br>• Giải quyết khúc mắc giữa Sale & Marketing.<br>• Tổng duyệt trước khi ra mắt khách/hội đồng. | Nhìn rõ thái độ, tâm lý nhân viên để tháo gỡ dứt điểm bất đồng và tăng tinh thần đồng đội. | Chỉ họp khi thật sự cần bàn sâu, chốt ngay người chịu trách nhiệm và hạn chót. |
+| **Họp Trực tuyến nhanh (15 phút)** | • Giao ban đầu ngày giữa Sale & Marketing.<br>• Rà soát chỉ số phễu khách hàng hằng tuần.<br>• Kiểm tra kết quả chạy thử tính năng mới. | Loại bỏ chi phí và thời gian di chuyển; tập trung trực tiếp vào màn hình số liệu để ra quyết định tức thì. | Gửi trước 3 đầu mục cần chốt; kết thúc đúng 15 phút để đội Sale quay lại xử lý khách hàng. |
+| **Họp Trực tiếp (Offline)** | • Hoạch định chiến dịch trọng điểm.<br>• Tháo gỡ vướng mắc phối hợp giữa Sale và Marketing.<br>• Tổng duyệt trước khi trình bày Hội đồng. | Nắm bắt trọn vẹn phản ứng, tâm lý đội ngũ để giải quyết dứt điểm bất đồng và gia tăng sự đồng thuận. | Tổ chức theo lịch cố định, có biên bản phân công đầu việc và thời hạn hoàn thành rõ ràng. |
 
 ---
 
-## 3. KIỂM SOÁT 5 RỦI RO KHI ĐƯA AI VÀO PHÒNG KINH DOANH (BÁO CÁO AN TOÀN CHO SẾP)
+## 3. KIỂM SOÁT 5 RỦI RO KHI ỨNG DỤNG AI TRONG KINH DOANH (BÀI 9.4)
 
-Sếp dùng AI thường lo nhất 5 rủi ro: *Lộ số khách hàng, AI nói bậy sai giá, AI chấm điểm mù mờ, Khách hiểu nhầm, và Nhân viên không biết dùng*. Hệ thống của chúng em đã lắp sẵn 5 "van an toàn" sau:
+Đối với doanh nghiệp, việc đưa AI vào vận hành đặt ra 5 bài toán kiểm soát bắt buộc về bảo mật, tính chính xác và quản trị con người:
 
-| Nỗi lo của Ban Giám đốc | Cam kết & Giải pháp kiểm soát thực tế của Nhóm |
+| Rủi ro nghiệp vụ | Giải pháp kiểm soát đã được tích hợp trong Hệ thống |
 | :--- | :--- |
-| **1. Sợ lộ số điện thoại khách hàng & nhắn nhầm bạn bè/người thân** | • Hệ thống **tự động che kín số điện thoại và email** của khách trước khi gửi nội dung cho AI xử lý.<br>• Với Zalo cá nhân, bật chế độ **Gắn nhãn `#ai`**: Bot chỉ trả lời đúng những khách hàng được nhân viên gắn nhãn cho phép; **100% tin nhắn gia đình, bạn bè, đối tác riêng tư được giữ nguyên không đụng tới.** |
-| **2. Sợ AI tự bịa giá bán hoặc hứa hão khuyến mãi** | • AI bị khóa cứng chỉ được phép trả lời dựa trên **Kho bảng giá & chính sách nội bộ** do chính công ty duyệt đưa lên. |
-| **3. Sợ AI phân loại khách kiểu "hộp đen", Sale không phục** | • Hệ thống luôn hiển thị **lý do rõ ràng bằng tiếng Việt** bên cạnh điểm số (VD: *Khách Nóng 90 điểm vì hỏi trực tiếp báo giá gói Team và yêu cầu gọi lại ngay*) để Sale và Quản lý kiểm chứng được. |
-| **4. Sợ mập mờ giữa tin nhắn máy và tin nhắn người** | • Trên phần mềm quản trị phân biệt rạch ròi từng dòng chat: đâu là tin tự động của hệ thống, đâu là tin Sale trực tiếp tư vấn. |
-| **5. Sợ nhân viên lớn tuổi không biết cách dùng AI** | • Thiết kế giao diện tiếng Việt 1 nút bấm (*Duyệt gửi / Báo sửa*), đào tạo cầm tay chỉ việc 45 phút và hỗ trợ sửa câu chữ AI trong 24 giờ. |
+| **1. Nguy cơ rò rỉ dữ liệu khách hàng & gửi nhầm tin nhắn cá nhân** | • **Che giấu thông tin nhạy cảm (*Data Masking*):** Hệ thống tự động ẩn số điện thoại và email của khách trước khi gửi nội dung qua API phân tích.<br>• **Cơ chế gắn nhãn `#ai` (`TAGGED_ONLY`):** Trên tài khoản Zalo cá nhân, AI chỉ xử lý đúng những khách hàng được nhân viên chủ động gắn nhãn; toàn bộ tin nhắn gia đình, bạn bè, đối tác riêng tư hoàn toàn không bị can thiệp. |
+| **2. Nguy cơ AI báo sai giá hoặc cam kết ngoài chính sách** | • **Khóa tri thức nội bộ (RAG):** AI chỉ được phép trích xuất thông tin từ bảng giá và chính sách đã được Ban Giám đốc phê duyệt đưa vào hệ thống. |
+| **3. Rủi ro "Hộp đen" (*Black Box*) khiến nhân viên thiếu tin tưởng** | • **Giải trình minh bạch (*Explainability*):** Mọi điểm số đánh giá khách hàng (Nóng/Ấm/Lạnh) đều đi kèm danh sách lý do cụ thể bằng tiếng Việt để bộ phận Sale kiểm chứng ngay lập tức. |
+| **4. Thiếu minh bạch giữa phản hồi tự động và tư vấn viên** | • Hệ thống phân tách rõ nhãn người gửi (tự động hay nhân viên trực tiếp) trong từng dòng lịch sử trò chuyện để dễ dàng kiểm toán chất lượng chăm sóc khách hàng. |
+| **5. Rào cản kỹ năng làm việc với AI (*Prompt Engineering*)** | • Thiết kế giao diện tối giản với nút **Duyệt gửi / Báo sửa**, kết hợp đào tạo 45 phút cầm tay chỉ việc và quy trình tinh chỉnh câu chữ trong 24 giờ. |
 
 ---
 
-## 4. KỊCH BẢN TRÌNH BÀY DỰ ÁN TRƯỚC HỘI ĐỒNG / BAN GIÁM ĐỐC (10 PHÚT + 5 PHÚT HỎI ĐÁP)
+## 4. KỊCH BẢN TRÌNH BÀY ĐỀ CƯƠNG DỰ ÁN (BÀI 9.5 — 10 PHÚT + 5 PHÚT PHẢN BIỆN)
 
-Để thuyết phục Ban Giám đốc duyệt ngân sách triển khai ngay, bài thuyết trình 10 phút được dàn dựng theo đúng **mạch tư duy của người làm kinh doanh**:
+Cấu trúc trình bày 9 phần chuẩn hóa theo mạch tư duy kinh doanh (từ Nỗi đau dòng tiền $\rightarrow$ Giải pháp kiểm chứng $\rightarrow$ Hiệu quả hoàn vốn), phân bổ cho 7 thành viên:
 
-| Thời lượng | Nội dung trình bày (Chuẩn 9 mục Bài 9.5) | Người phụ trách | Thông điệp cốt lõi nói với Sếp / Hội đồng |
+| Thời lượng | Nội dung trình bày (Chuẩn 9.5) | Thành viên phụ trách | Luận điểm kinh doanh trọng tâm |
 | :---: | :--- | :--- | :--- |
-| **0:00 – 1:30** | **1. Bối cảnh & 2. Nỗi đau mất tiền của SME** | **Lê Hồng Sơn** *(Leader)* & **Đoàn Thị Lệ Duyên** *(BA)* | Doanh nghiệp chi 40tr quảng cáo nhưng mất 25% khách vì trả lời trễ 65 phút (số liệu khảo sát + nghiên cứu Harvard); Sale và Marketing đứt gãy thông tin. |
-| **1:30 – 2:30** | **3. Cam kết mục tiêu đo bằng số liệu (KPIs)** | **Đoàn Thị Lệ Duyên** | Phản hồi < 2 phút (24/7), không sót khách, tăng tỷ lệ chốt từ 5% lên 9%, giảm 44% chi phí thu hút mỗi đơn hàng cho Marketing. |
-| **2:30 – 4:30** | **4. Giải pháp & Bật phần mềm chạy thật (Demo)** | **Nguyễn Thanh Tùng**, **Lưu Thị Khánh Ly**, **Vũ Gia Bảo Anh** | Mở hệ thống thật (`127.0.0.1:8000`): Khách nhắn tin có SĐT $\rightarrow$ Hệ thống tự che SĐT $\rightarrow$ Chấm điểm kèm lý do $\rightarrow$ Viết sẵn lời tư vấn & báo ngược kênh Ads hiệu quả về cho Marketing. |
-| **4:30 – 5:45** | **5. Lộ trình 8 tuần & Cơ chế cắt lỗ an toàn** | **Lê Hồng Sơn** | Làm từng bước nhỏ 8 tuần (chi phí 5tr/tháng + 15% dự phòng); ra tiền thật mới mở rộng, không hiệu quả sau 45 ngày là dừng cắt lỗ ngay. |
-| **5:45 – 7:00** | **6. Cách thuyết phục nhân viên hào hứng dùng** | **Ngô Thị Sinh** *(Uỷ viên)* | Không ép buộc hành chính; chứng minh AI giúp Sale chốt nhanh tăng hoa hồng, đào tạo 45p gọn nhẹ và sửa lỗi góp ý trong 24h. |
-| **7:00 – 8:15** | **7. 5 Van an toàn bảo mật & Chống sai giá** | **Sầm Duy Khánh** *(Uỷ viên)* | Che thông tin khách, khóa bảng giá nội bộ, minh bạch lý do chấm điểm và chế độ gắn nhãn `#ai` chống trả lời nhầm người thân. |
-| **8:15 – 10:00** | **8. Bài toán Lãi ròng 75 triệu & Tầm nhìn 3 năm** | **Lê Hồng Sơn** | Bỏ 5 triệu công nghệ thu về **+75 triệu lãi ròng/tháng (ROI 1.500%)**, hoàn vốn ngay tháng 1; vạch sẵn đường mở rộng 2026–2028. |
-| **10:00 – 15:00** | **9. Hỏi đáp & Phản biện trực tiếp (Q&A)** | **Cả 7 thành viên** | Trả lời ngắn gọn, trúng trọng tâm theo đúng vai trò từng bạn đã đảm nhiệm. |
+| **0:00 – 1:30** | **1. Bối cảnh SME & 2. Điểm nghẽn thất thoát** | **Lê Hồng Sơn** *(Leader)* & **Đoàn Thị Lệ Duyên** *(Uỷ viên)* | Doanh nghiệp chi 40 triệu quảng cáo nhưng thất thoát 25% khách do phản hồi trễ 65 phút (khảo sát thực tế + nghiên cứu Harvard); Sale và Marketing thiếu liên thông dữ liệu. |
+| **1:30 – 2:30** | **3. Mục tiêu & Thước đo hiệu quả (KPIs)** | **Đoàn Thị Lệ Duyên** | Rút ngắn phản hồi < 2 phút (24/7), không sót khách, nâng tỷ lệ chốt đơn từ 5% lên 9%, giảm 44% chi phí thu hút mỗi đơn hàng cho Marketing. |
+| **2:30 – 4:30** | **4. Giải pháp & Chạy thử phần mềm thực tế** | **Nguyễn Thanh Tùng**, **Lưu Thị Khánh Ly**, **Vũ Gia Bảo Anh** | Trình diễn trực tiếp trên hệ thống (`127.0.0.1:8000`): Khách gửi tin $\rightarrow$ che SĐT tự động $\rightarrow$ chấm điểm kèm lý do $\rightarrow$ gợi ý kịch bản & báo ngược hiệu quả quảng cáo. |
+| **4:30 – 5:45** | **5. Lộ trình 8 tuần & Nguyên tắc cắt lỗ** | **Lê Hồng Sơn** | Triển khai gọn 8 tuần (chi phí 5 triệu/tháng + 15% dự phòng); đạt hiệu quả mới mở rộng, sau 45 ngày không đạt KPI sẽ dừng cắt lỗ. |
+| **5:45 – 7:00** | **6. Truyền thông nội bộ & Phản hồi 24h** | **Ngô Thị Sinh** *(Uỷ viên)* | Thuyết phục Sale bằng lợi ích tăng hoa hồng, đào tạo 45 phút ngắn gọn, dùng nhân sự tiên phong làm gương và sửa góp ý trong 24 giờ. |
+| **7:00 – 8:15** | **7. Kiểm soát 5 rủi ro an toàn AI** | **Sầm Duy Khánh** *(Uỷ viên)* | Che thông tin cá nhân, khóa bảng giá chuẩn, hiển thị lý do chấm điểm và gắn nhãn `#ai` chống phản hồi nhầm người quen. |
+| **8:15 – 10:00** | **8. Bài toán ROI 1.500% & Tầm nhìn 3 năm** | **Lê Hồng Sơn** | Đầu tư 5 triệu/tháng thu về **+75 triệu lãi ròng/tháng**, hoàn vốn ngay tháng đầu tiên; định hướng mở rộng 2026–2028. |
+| **10:00 – 15:00** | **9. Hỏi đáp & Phản biện (Q&A)** | **Cả 7 thành viên** | Trả lời thẳng vào số liệu, tính khả thi kinh doanh và vai trò phụ trách của từng thành viên. |
