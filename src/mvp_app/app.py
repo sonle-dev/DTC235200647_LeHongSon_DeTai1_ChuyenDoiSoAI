@@ -591,12 +591,20 @@ def api_submit_feedback(req: FeedbackRequest) -> dict[str, Any]:
     return {"entry": {"timestamp": ts, "ma_kh": req.ma_kh, "action": action_norm, "note": note}, "acceptance_rate_pct": rate, "closing_loop_alert": rate < 60.0}
 
 
+SECRET_SETTING_KEYS = {
+    "gemini_api_key",
+    "openai_api_key",
+    "zalo_oa_access_token",
+    "fb_page_access_token",
+}
+
+
 @app.get("/api/settings")
 def api_get_settings() -> dict[str, Any]:
     cfg = get_settings()
     masked_cfg = {}
     for k, v in cfg.items():
-        if ("key" in k or "token" in k) and k != "fb_verify_token" and v:
+        if k in SECRET_SETTING_KEYS and v:
             masked_cfg[k] = v[:4] + "****" + v[-4:] if len(v) > 8 else "****"
             masked_cfg[f"has_{k}"] = True
         else:
