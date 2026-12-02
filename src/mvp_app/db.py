@@ -160,6 +160,14 @@ def init_db(db_path: Path | None = None, seed_mock: bool = True) -> None:
             enabled INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS zalo_outbox (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            zalo_id TEXT NOT NULL,
+            content TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'PENDING',
+            created_at TEXT NOT NULL
+        );
         """
     )
 

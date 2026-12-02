@@ -163,6 +163,20 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert r_tagged.status_code == 200
         assert r_tagged.json()["skipped"] is False
         assert "14 ngày dùng thử" in r_tagged.json()["reply_text"]
+        tagged_lead_id = r_tagged.json()["lead_id"]
+
+        # Kiểm tra gửi thủ công từ Web CRM -> vào outbox cho zalo_live_bridge.js đẩy thật ra Zalo
+        r_manual = client.post(f"/api/leads/{tagged_lead_id}/reply", json={
+            "content": "Em chào anh Hùng, em gửi mình lịch hẹn demo nhé!",
+            "sender": "SALE",
+        })
+        assert r_manual.status_code == 200
+        assert r_manual.json()["dispatched_external"] is True
+        outbox = client.get("/api/zalo-personal/outbox").json()["items"]
+        assert len(outbox) == 1
+        assert outbox[0]["zalo_id"] == "uid_chua_gan_nhan"
+        assert client.post(f"/api/zalo-personal/outbox/{outbox[0]['id']}/ack").json()["ok"] is True
+        assert len(client.get("/api/zalo-personal/outbox").json()["items"]) == 0
 
         # 5c. Kiểm tra endpoint chẩn đoán AI khi chưa có key
         r_ai_test = client.post("/api/settings/test-ai")

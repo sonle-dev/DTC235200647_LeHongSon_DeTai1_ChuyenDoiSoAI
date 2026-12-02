@@ -123,6 +123,27 @@ async function startBridge() {
 
   api.listener.start();
   console.log("[3/3] Bridge đã sẵn sàng hoạt động 24/7!");
+
+  // Polling tin nhắn Sale gửi thủ công từ Web Dashboard -> đẩy thật ra Zalo Cá nhân
+  let sendingOutbox = false;
+  setInterval(async () => {
+    if (sendingOutbox) return;
+    sendingOutbox = true;
+    try {
+      const res = await fetch(`${baseApiUrl}/api/zalo-personal/outbox`);
+      if (!res.ok) return;
+      const payload = await res.json();
+      for (const item of payload.items || []) {
+        await api.sendMessage(item.content, item.zalo_id, MessageType.DirectMessage);
+        await fetch(`${baseApiUrl}/api/zalo-personal/outbox/${item.id}/ack`, { method: "POST" });
+        console.log(`[WEB SALE -> ZALO] Đã gửi tới ${item.zalo_id}: "${item.content}"`);
+      }
+    } catch (err) {
+      console.error("[LỖI OUTBOX ZALO]:", err.message);
+    } finally {
+      sendingOutbox = false;
+    }
+  }, 2000);
 }
 
 startBridge().catch((err) => {

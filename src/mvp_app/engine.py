@@ -284,7 +284,8 @@ def generate_sale_and_marketing_scripts(
         f"Thông tin khách hàng hiện tại: Tên={customer_name}, Kênh={channel}, Phân loại={scoring['tier_label']}.\n"
         f"Tin nhắn mới nhất (đã ẩn danh PII): \"{masked_need}\"\n"
         "Hãy viết 1 tin nhắn phản hồi tự nhiên theo đúng ngữ cảnh cuộc trò chuyện bằng tiếng Việt (2-4 câu, xưng em/bên em, gọi anh/chị). "
-        "Nếu đã trò chuyện trước đó thì đi thẳng vào giải đáp câu hỏi mới nhất, không lặp lại lời chào rập khuôn, và gợi mở nhẹ nhàng bước tiếp theo."
+        "Nếu đã trò chuyện trước đó thì đi thẳng vào giải đáp câu hỏi mới nhất, không lặp lại lời chào rập khuôn. "
+        "QUAN TRỌNG: Nếu tin nhắn mới nhất chỉ là câu tán gẫu hoặc hỏi thăm việc riêng hoàn toàn không liên quan tới sản phẩm/dịch vụ (VD: rủ đi học, đi chơi, kêu mệt), hãy đáp lại lịch sự, thân thiện 1-2 câu đúng ngữ cảnh câu nói đó, KHÔNG gượng ép lái sang dùng thử hay bán hàng."
     )
 
     llm_reply, ai_source = _call_llm(prompt, settings=settings)

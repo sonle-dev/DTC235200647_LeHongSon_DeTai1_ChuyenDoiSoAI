@@ -511,9 +511,19 @@ def api_send_lead_reply(ma_kh: str, req: ReplyRequest) -> dict[str, Any]:
 
     dispatched = False
     if lead["external_user_id"]:
-        if "zalo oa" in lead["channel"].lower() and cfg.get("zalo_oa_access_token"):
+        ch_low = lead["channel"].lower()
+        if "zalo cá nhân" in ch_low or "zalo ca nhan" in ch_low:
+            conn2 = get_conn()
+            conn2.execute(
+                "INSERT INTO zalo_outbox (zalo_id, content, status, created_at) VALUES (?, ?, 'PENDING', ?)",
+                (lead["external_user_id"], req.content, now_iso),
+            )
+            conn2.commit()
+            conn2.close()
+            dispatched = True
+        elif "zalo oa" in ch_low and cfg.get("zalo_oa_access_token"):
             dispatched = _dispatch_zalo_oa_message(lead["external_user_id"], req.content, cfg["zalo_oa_access_token"])
-        elif "facebook" in lead["channel"].lower() and cfg.get("fb_page_access_token"):
+        elif "facebook" in ch_low and cfg.get("fb_page_access_token"):
             dispatched = _dispatch_fb_message(lead["external_user_id"], req.content, cfg["fb_page_access_token"])
 
     return {"ok": True, "dispatched_external": dispatched}
@@ -792,6 +802,26 @@ def webhook_zalo_personal(payload: dict[str, Any]) -> dict[str, Any]:
         "lead_id": res["lead_id"],
         "scoring": res["scoring"],
     }
+
+
+@app.get("/api/zalo-personal/outbox")
+def api_zalo_personal_outbox() -> dict[str, Any]:
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT id, zalo_id, content, created_at FROM zalo_outbox WHERE status = 'PENDING' ORDER BY id ASC LIMIT 20"
+    ).fetchall()
+    conn.close()
+    return {"items": [dict(r) for r in rows]}
+
+
+@app.post("/api/zalo-personal/outbox/{outbox_id}/ack")
+def api_zalo_personal_outbox_ack(outbox_id: int) -> dict[str, Any]:
+    conn = get_conn()
+    cur = conn.execute("UPDATE zalo_outbox SET status = 'SENT' WHERE id = ?", (outbox_id,))
+    conn.commit()
+    ok = cur.rowcount > 0
+    conn.close()
+    return {"ok": ok}
 
 
 @app.post("/webhooks/zalo-oa")
