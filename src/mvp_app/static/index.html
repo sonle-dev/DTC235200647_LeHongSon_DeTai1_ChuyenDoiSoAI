@@ -326,26 +326,11 @@
   <section id="tab-settings" class="tab-panel">
     <div class="split">
       <div class="card">
-        <h2>Cấu Hình AI & Token Kết Nối Thật (Lưu Cục Bộ SQLite)</h2>
-        <label>Nhà cung cấp AI</label>
-        <select id="set-provider">
-          <option value="gemini">Google Gemini API</option>
-          <option value="openai">OpenAI / DeepSeek / Groq / Ollama Local</option>
-        </select>
-        <label>Model sử dụng (gợi ý: gemini-3.5-flash-lite hoặc gemini-3.8-flash)</label>
-        <input id="set-model" value="gemini-3.5-flash-lite" />
-        <label>Google Gemini API Key (Google AI Studio / Vertex Express) <span id="gemini-key-status" style="font-weight:600;margin-left:6px;"></span></label>
-        <input id="set-gemini-key" type="password" placeholder="Nhập AQ.... hoặc AIzaSy... (để trống nếu giữ nguyên)" />
-        <label>OpenAI-Compatible API Key</label>
-        <input id="set-openai-key" type="password" placeholder="Nhập sk-... (tùy chọn)" />
-        <label>OpenAI Base URL (VD: https://api.openai.com/v1 hoặc http://localhost:11434/v1)</label>
-        <input id="set-openai-url" value="https://api.openai.com/v1" />
-        <label>Zalo OA Access Token (openapi.zalo.me)</label>
-        <input id="set-zalo-token" type="password" placeholder="Nhập Access Token Zalo OA v3" />
-        <label>Facebook Page Access Token & Verify Token</label>
-        <input id="set-fb-token" type="password" placeholder="Page Access Token (Graph API)" />
-        <input id="set-fb-verify" value="ictu_cdso_verify_2026" />
-        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+        <h2>Cấu Hình Vận Hành Zalo &amp; Kênh Kết Nối</h2>
+        <div class="mask-box" style="margin-bottom:12px;">
+          <strong>Trạng thái AI Engine:</strong> <span id="gemini-key-status" style="font-weight:700;">Đang kiểm tra...</span>
+        </div>
+
         <label>Chế độ lọc Zalo Cá nhân (Chống trả lời nhầm bạn bè/người thân)</label>
         <select id="set-zp-mode">
           <option value="TAGGED_ONLY">Chỉ hỗ trợ tài khoản được Gắn Nhãn AI (#ai hoặc gắn nhãn bên phải)</option>
@@ -357,6 +342,33 @@
         <input id="set-zp-keywords" />
         <label>Danh sách chặn người thân / bạn bè (Blacklist — không bao giờ tự trả lời)</label>
         <input id="set-zp-blacklist" />
+
+        <details id="secret-vault" style="margin:12px 0 14px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--navy);font-size:13.5px;user-select:none;">
+            Cài đặt Bí mật (API Key &amp; Token Kết Nối — Nhấn để mở/ẩn)
+          </summary>
+          <div style="margin-top:12px;">
+            <label>Nhà cung cấp AI</label>
+            <select id="set-provider">
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI / DeepSeek / Groq / Ollama Local</option>
+            </select>
+            <label>Model sử dụng (gợi ý: gemini-3.5-flash-lite hoặc gemini-3.8-flash)</label>
+            <input id="set-model" value="gemini-3.5-flash-lite" />
+            <label>Google Gemini API Key (Google AI Studio / Vertex Express)</label>
+            <input id="set-gemini-key" type="password" placeholder="Nhập AQ.... hoặc AIzaSy... (để trống nếu giữ nguyên)" />
+            <label>OpenAI-Compatible API Key</label>
+            <input id="set-openai-key" type="password" placeholder="Nhập sk-... (tùy chọn)" />
+            <label>OpenAI Base URL (VD: https://api.openai.com/v1 hoặc http://localhost:11434/v1)</label>
+            <input id="set-openai-url" value="https://api.openai.com/v1" />
+            <label>Zalo OA Access Token (openapi.zalo.me)</label>
+            <input id="set-zalo-token" type="password" placeholder="Nhập Access Token Zalo OA v3" />
+            <label>Facebook Page Access Token &amp; Verify Token</label>
+            <input id="set-fb-token" type="password" placeholder="Page Access Token (Graph API)" />
+            <input id="set-fb-verify" type="password" value="ictu_cdso_verify_2026" placeholder="Facebook Verify Token" />
+          </div>
+        </details>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button class="btn btn-primary" onclick="saveSettings()">Lưu Cấu Hình Kết Nối Thật</button>
           <button class="btn" style="background:#0f766e;color:#fff;" onclick="testAiConnection()">Kiểm tra kết nối AI ngay</button>
@@ -478,12 +490,12 @@
 
     const cfg = st.settings;
     const keyStatusEl = document.getElementById("gemini-key-status");
-    if (cfg.has_gemini_api_key) {
+    if (cfg.has_gemini_api_key || cfg.has_openai_api_key) {
       keyStatusEl.style.color = "#15803d";
-      keyStatusEl.textContent = `(Đã lưu: ${cfg.gemini_api_key})`;
+      keyStatusEl.textContent = "Đã cấu hình bảo mật (ẩn API Key trên màn hình)";
     } else {
       keyStatusEl.style.color = "#b91c1c";
-      keyStatusEl.textContent = "(Chưa có API Key — đang chạy Offline)";
+      keyStatusEl.textContent = "Chưa có API Key — đang chạy Offline (Mở mục Cài đặt Bí mật bên dưới để nhập)";
     }
     document.getElementById("set-provider").value = cfg.ai_provider || "gemini";
     document.getElementById("set-model").value = (!cfg.ai_model || cfg.ai_model === "gemini-2.0-flash" || cfg.ai_model === "gemini-2.5-flash")
@@ -712,6 +724,7 @@
     if (ok) document.getElementById("set-openai-key").value = "";
     if (zt) document.getElementById("set-zalo-token").value = "";
     if (ft) document.getElementById("set-fb-token").value = "";
+    document.getElementById("secret-vault").removeAttribute("open");
     await loadAll();
     if (gk || ok) {
       await testAiConnection();

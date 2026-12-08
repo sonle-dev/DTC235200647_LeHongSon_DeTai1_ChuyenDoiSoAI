@@ -77,8 +77,25 @@ except ImportError:
     )
 
 APP_DIR = Path(__file__).resolve().parent
+ROOT_DIR = APP_DIR.parents[1]
 STATIC_INDEX = APP_DIR / "static" / "index.html"
 STATIC_LANDING = APP_DIR / "static" / "landing.html"
+
+
+def _load_local_env() -> None:
+    """Nạp biến môi trường từ file .env cục bộ (nếu có) để tách riêng khóa bí mật."""
+    env_file = ROOT_DIR / ".env"
+    if not env_file.exists():
+        return
+    for raw in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_local_env()
 
 
 def _dispatch_zalo_oa_message(user_id: str, text: str, access_token: str) -> bool:
@@ -647,13 +664,17 @@ SECRET_SETTING_KEYS = {
 @app.get("/api/settings")
 def api_get_settings() -> dict[str, Any]:
     cfg = get_settings()
-    masked_cfg = {}
+    masked_cfg: dict[str, Any] = {}
     for k, v in cfg.items():
         if k in SECRET_SETTING_KEYS and v:
-            masked_cfg[k] = v[:4] + "****" + v[-4:] if len(v) > 8 else "****"
+            masked_cfg[k] = "********"
             masked_cfg[f"has_{k}"] = True
         else:
             masked_cfg[k] = v
+    if os.getenv("GEMINI_API_KEY", "").strip():
+        masked_cfg["has_gemini_api_key"] = True
+    if os.getenv("OPENAI_API_KEY", "").strip():
+        masked_cfg["has_openai_api_key"] = True
     return {"settings": masked_cfg}
 
 
