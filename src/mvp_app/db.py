@@ -40,6 +40,30 @@ DEFAULT_KB_ITEMS = [
         "Hỗ trợ chia nhỏ thanh toán làm 2 kỳ linh hoạt (trả góp 0% lãi suất). Cam kết hoàn tiền 100% nếu không đạt KPI phản hồi dưới 2 phút sau 30 ngày.",
         0,
     ),
+    (
+        "Gói AI Enterprise Toàn Diện",
+        "Bảng giá",
+        "Giá 9.000.000 VNĐ/tháng cho tối đa 20 nhân viên Sale. Hỗ trợ đa chi nhánh, phân quyền IAM Zero Trust, Webhook Zalo OA / Facebook / Website Widget và xuất báo cáo ROI tự động.",
+        9_000_000,
+    ),
+    (
+        "Tính năng Lõi & Bảo mật Zero Trust",
+        "Sản phẩm",
+        "Tự động che SĐT và email trước khi gửi qua AI (Data Masking), chấm điểm khách hàng Nóng/Ấm/Lạnh kèm giải trình lý do tiếng Việt, và gửi chuỗi chăm sóc Drip Marketing tự động.",
+        0,
+    ),
+    (
+        "Chính sách Dùng thử 14 ngày & Cài đặt 1-1",
+        "Chính sách",
+        "Miễn phí 14 ngày dùng thử đầy đủ tính năng. Kỹ thuật viên hỗ trợ cài đặt trọn gói từ A-Z, nạp sẵn bảng giá sản phẩm của doanh nghiệp vào kho RAG và hướng dẫn Sale sử dụng trong 45 phút.",
+        0,
+    ),
+    (
+        "Giải pháp Mẫu Ngành Vé Máy Bay & Đặt Xe (Mô hình SBAY)",
+        "Sản phẩm",
+        "Áp dụng thực tế cho đại lý vé máy bay, xe du lịch/xe ghép kiểu SBAY (từ 5.000.000 VNĐ/tháng): AI trực Zalo/Web 24/7 báo giá chặng bay, lịch xe đưa đón sân bay, quy định hành lý và hỗ trợ đổi/hoàn vé theo bảng quy định chuẩn.",
+        5_000_000,
+    ),
 ]
 
 DEFAULT_SETTINGS = {
