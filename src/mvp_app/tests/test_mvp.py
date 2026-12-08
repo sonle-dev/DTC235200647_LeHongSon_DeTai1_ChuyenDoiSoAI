@@ -55,8 +55,11 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
     db_mod.DB_PATH = tmp_path / "test_sme_ai.db"
     db_mod.init_db(seed_mock=True)
     with TestClient(app) as client:
-        # 1. Trang chủ & Widget nhúng
+        # 1. Trang chủ, Landing Page Demo & Widget nhúng
         assert client.get("/").status_code == 200
+        landing = client.get("/landing")
+        assert landing.status_code == 200
+        assert "/widget.js" in landing.text
         w = client.get("/widget.js")
         assert w.status_code == 200
         assert "/webhooks/website" in w.text
@@ -239,6 +242,7 @@ def test_production_persistence_webhooks_and_crm_lifecycle(tmp_path):
         assert r_xlsx.status_code == 200
         assert len(r_xlsx.content) > 1000
 
-        # 7. Xóa item KB vừa tạo & kiểm tra dữ liệu vẫn bền vững trong SQLite
+        # 7. Xóa item KB vừa tạo, test xóa 1 lead nháp & kiểm tra dữ liệu vẫn bền vững trong SQLite
         assert client.delete(f"/api/kb/{kb_id}").status_code == 200
+        assert client.delete(f"/api/leads/{grp_lead_id}").json()["deleted"] is True
         assert len(db_mod.list_leads()) >= 22

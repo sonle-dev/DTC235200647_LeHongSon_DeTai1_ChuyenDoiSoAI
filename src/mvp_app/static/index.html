@@ -280,6 +280,9 @@
         <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
         <label>Mã nhúng Chat Widget thật cho bất kỳ Website / Landing Page nào:</label>
         <code class="snippet" id="widget-code">&lt;script src="http://127.0.0.1:8000/widget.js"&gt;&lt;/script&gt;</code>
+        <div style="margin-top:12px;">
+          <a href="/landing" target="_blank" class="btn btn-primary" style="display:inline-block;text-decoration:none;">Mở Trang Web Khách Hàng Demo (/landing)</a>
+        </div>
       </div>
     </div>
   </section>
@@ -516,6 +519,7 @@
           <button class="btn btn-primary btn-sm" onclick="openChat('${l.ma_kh}')">Chat / Gửi</button><br/><br/>
           <button class="btn btn-success btn-sm" onclick="markConverted('${l.ma_kh}')">Chốt đơn</button>
           <button class="btn btn-danger btn-sm" onclick="sendFeedback('${l.ma_kh}', 'REJECT')">Báo sửa</button>
+          <button class="btn btn-sm" style="background:#e2e8f0;color:#334155;" onclick="deleteLead('${l.ma_kh}')">Xóa</button>
         </td>
       </tr>
     `).join("");
@@ -535,6 +539,12 @@
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({ status: "CONVERTED", deal_value: Number(valStr) || 0 }),
     });
+    await loadAll();
+  }
+
+  async function deleteLead(ma_kh) {
+    if (!confirm(`Xóa khách hàng ${ma_kh} khỏi danh sách demo?`)) return;
+    await fetch(`/api/leads/${ma_kh}`, { method: "DELETE" });
     await loadAll();
   }
 

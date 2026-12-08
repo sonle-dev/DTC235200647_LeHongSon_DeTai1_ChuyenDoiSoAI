@@ -78,6 +78,7 @@ except ImportError:
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_INDEX = APP_DIR / "static" / "index.html"
+STATIC_LANDING = APP_DIR / "static" / "landing.html"
 
 
 def _dispatch_zalo_oa_message(user_id: str, text: str, access_token: str) -> bool:
@@ -137,9 +138,16 @@ async def _drip_scheduler_loop() -> None:
                 if row["status"] in ("CONVERTED", "LOST"):
                     conn.execute("UPDATE followups SET status = 'CANCELLED' WHERE id = ?", (row["id"],))
                     continue
-                if "zalo oa" in row["channel"].lower() and cfg.get("zalo_oa_access_token"):
+                ch_low = row["channel"].lower()
+                if ("zalo cá nhân" in ch_low or "zalo ca nhan" in ch_low or "nhóm zalo" in ch_low or "nhom zalo" in ch_low) and row["external_user_id"]:
+                    t_type = 1 if ("nhóm zalo" in ch_low or "nhom zalo" in ch_low) else 0
+                    conn.execute(
+                        "INSERT INTO zalo_outbox (zalo_id, content, thread_type, status, created_at) VALUES (?, ?, ?, 'PENDING', ?)",
+                        (row["external_user_id"], row["content"], t_type, now_iso),
+                    )
+                elif "zalo oa" in ch_low and cfg.get("zalo_oa_access_token"):
                     _dispatch_zalo_oa_message(row["external_user_id"], row["content"], cfg["zalo_oa_access_token"])
-                elif "facebook" in row["channel"].lower() and cfg.get("fb_page_access_token"):
+                elif "facebook" in ch_low and cfg.get("fb_page_access_token"):
                     _dispatch_fb_message(row["external_user_id"], row["content"], cfg["fb_page_access_token"])
                 conn.execute(
                     "UPDATE followups SET status = 'SENT', sent_at = ? WHERE id = ?",
@@ -393,6 +401,11 @@ def serve_home() -> str:
     return STATIC_INDEX.read_text(encoding="utf-8")
 
 
+@app.get("/landing", response_class=HTMLResponse)
+def serve_landing_demo() -> str:
+    return STATIC_LANDING.read_text(encoding="utf-8")
+
+
 @app.get("/api/overview")
 def get_overview() -> dict[str, Any]:
     leads = list_leads()
@@ -442,6 +455,21 @@ def get_overview() -> dict[str, Any]:
 @app.get("/api/leads")
 def api_list_leads() -> dict[str, Any]:
     return {"leads": list_leads()}
+
+
+@app.delete("/api/leads/{ma_kh}")
+def api_delete_lead(ma_kh: str) -> dict[str, Any]:
+    conn = get_conn()
+    lead = conn.execute("SELECT id FROM leads WHERE ma_kh = ?", (ma_kh,)).fetchone()
+    if not lead:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Không tìm thấy khách hàng")
+    conn.execute("DELETE FROM followups WHERE lead_id = ?", (lead["id"],))
+    conn.execute("DELETE FROM messages WHERE lead_id = ?", (lead["id"],))
+    conn.execute("DELETE FROM leads WHERE id = ?", (lead["id"],))
+    conn.commit()
+    conn.close()
+    return {"deleted": True, "ma_kh": ma_kh}
 
 
 @app.post("/api/leads/reset-to-live")
@@ -920,23 +948,32 @@ def serve_embed_widget(request: Request) -> str:
     '</div>' +
   '</div>';
   document.body.appendChild(root);
+  function esc(s) {{
+    return String(s || '').replace(/[&<>"']/g, function(c) {{
+      return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c];
+    }});
+  }}
   var box = document.getElementById('sme-ai-box');
   document.getElementById('sme-ai-toggle').onclick = function(){{ box.style.display = box.style.display === 'none' ? 'block' : 'none'; }};
   document.getElementById('sme-ai-send').onclick = function(){{
     var name = document.getElementById('sme-ai-name').value || 'Khách Web';
     var phone = document.getElementById('sme-ai-phone').value || '';
-    var text = document.getElementById('sme-ai-text').value;
+    var text = document.getElementById('sme-ai-text').value.trim();
     if (!text) return;
     var msgs = document.getElementById('sme-ai-msgs');
-    msgs.innerHTML += '<div style="margin-bottom:6px;text-align:right;"><b>Bạn:</b> ' + text + '</div>';
+    msgs.innerHTML += '<div style="margin-bottom:6px;text-align:right;"><b>Bạn:</b> ' + esc(text) + '</div>';
     document.getElementById('sme-ai-text').value = '';
     fetch('{base_url}/webhooks/website', {{
       method: 'POST',
       headers: {{'Content-Type': 'application/json'}},
       body: JSON.stringify({{customer_name: name, phone: phone, message: text, channel: 'Website Form'}})
     }}).then(r => r.json()).then(d => {{
-      msgs.innerHTML += '<div style="margin-bottom:8px;background:#e0f2fe;padding:6px 8px;border-radius:6px;"><b>AI:</b> ' + d.scripts.sale_script + '</div>';
+      var tier = d.scoring ? d.scoring.tier + ' (' + d.scoring.score + '/100)' : '';
+      var masked = (d.zero_trust_masking && d.zero_trust_masking.masked_phone) ? ' | Che SĐT: ' + esc(d.zero_trust_masking.masked_phone) : '';
+      msgs.innerHTML += '<div style="margin-bottom:8px;background:#e0f2fe;padding:6px 8px;border-radius:6px;"><b>AI:</b> ' + esc(d.scripts && d.scripts.sale_script) + '<div style="font-size:11px;color:#475569;margin-top:4px;">' + esc(tier) + masked + '</div></div>';
       msgs.scrollTop = msgs.scrollHeight;
+    }}).catch(function(){{
+      msgs.innerHTML += '<div style="margin-bottom:8px;color:#b91c1c;font-size:12px;">Không kết nối được tới máy chủ AI.</div>';
     }});
   }};
 }})();"""
